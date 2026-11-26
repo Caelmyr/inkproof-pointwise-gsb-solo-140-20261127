@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#24333c">
+  <title>印层台 · InkProof</title>
+  <link rel="stylesheet" href="/static/workbench.css">
+  <script src="/static/workbench.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="/" aria-label="印层台首页">
+      <span class="press-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>印层台</strong><small>INKPROOF</small></span>
+    </a>
+    <div class="project-switcher">
+      <label for="projectSelect">工作单</label>
+      <select id="projectSelect" aria-label="切换工作单"></select>
+      <button class="ghost dark" id="newProject" type="button">新建</button>
+    </div>
+    <div class="head-actions">
+      <button class="ghost dark" id="importPackage" type="button">导入交接包</button>
+      <button class="ghost dark" id="exportPackage" type="button">交接打包</button>
+      <button class="solid-heading" id="editProject" type="button">纸张与专色</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="library-column" aria-label="工作单图稿">
+      <div class="section-heading">
+        <div>
+          <small>工作单素材</small>
+          <h1 id="projectTitle">印层台</h1>
+        </div>
+        <span id="paperDot" class="paper-dot" aria-hidden="true"></span>
+      </div>
+      <p id="projectNote" class="project-note"></p>
+      <div class="tabs" aria-label="工作单侧栏">
+        <button type="button" data-library="assets" class="selected">图稿 <span id="assetCount">0</span></button>
+        <button type="button" data-library="zones">工作区 <span id="zoneCount">0</span></button>
+        <button type="button" data-library="archive">留样 <span id="runCount">0</span></button>
+      </div>
+      <div id="libraryContent" class="library-content"></div>
+      <div class="library-footer">
+        <button id="upload" class="tool-button" type="button"><span class="simple-plus" aria-hidden="true">+</span> 导入原稿</button>
+        <input id="uploadFiles" type="file" accept="image/png,image/jpeg,image/tiff,image/webp,image/bmp,.tif,.tiff" multiple hidden>
+        <input id="uploadZip" type="file" accept="application/zip,.zip" hidden>
+      </div>
+    </aside>
+
+    <section class="canvas-column" aria-label="图稿校样">
+      <div class="canvas-heading">
+        <div>
+          <div id="viewEyebrow" class="eyebrow">原稿</div>
+          <h2 id="viewTitle">导入一张图</h2>
+        </div>
+        <div class="canvas-actions">
+          <div class="segmented" id="viewTabs" aria-label="切换工作图">
+            <button type="button" data-view="source" class="selected">原稿</button>
+            <button type="button" data-view="result">校样</button>
+          </div>
+          <button id="zoom" class="ghost" type="button" title="切换原尺寸预览">适应</button>
+        </div>
+      </div>
+      <div class="viewport" id="viewport">
+        <div id="artBoard" class="art-board">
+          <img id="mainImage" alt="" draggable="false" hidden>
+          <canvas id="guideOverlay" hidden></canvas>
+        </div>
+        <div id="emptyView" class="empty-view">
+          <div class="empty-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+          <strong>添加原稿或打开试样</strong>
+          <p>支持 PNG、JPEG、TIFF、WebP 和 BMP</p>
+        </div>
+      </div>
+      <div class="canvas-status">
+        <span id="imageMeta"></span>
+        <div id="imageActions"></div>
+      </div>
+      <div id="outputs" class="outputs" hidden></div>
+      <section id="runDetails" class="result-details" hidden></section>
+    </section>
+
+    <aside class="controls-column" aria-label="印前工具">
+      <div class="section-heading panel-title">
+        <div>
+          <small>印前工序</small>
+          <h2>加工工具</h2>
+        </div>
+      </div>
+      <div id="categories" class="categories" aria-label="加工阶段"></div>
+      <label class="field tool-picker" for="toolSelect">
+        <span>当前工具</span>
+        <select id="toolSelect"></select>
+      </label>
+      <p id="toolIntro" class="tool-intro"></p>
+      <section id="sourceSection" class="selected-inputs" aria-label="参与这次处理的图稿"></section>
+      <form id="workForm" class="work-form">
+        <div id="toolFields" class="fields"></div>
+        <div class="form-submit">
+          <button type="submit" id="runTool" class="action">生成校样</button>
+        </div>
+      </form>
+    </aside>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="dialog">
+    <form id="dialogForm" method="dialog">
+      <div class="dialog-head">
+        <h2 id="dialogTitle"></h2>
+        <button type="button" id="closeDialog" class="ghost" aria-label="关闭弹窗">关闭</button>
+      </div>
+      <div id="dialogBody"></div>
+      <p id="dialogError" class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-foot">
+        <button type="button" id="cancelDialog" class="ghost">取消</button>
+        <button id="dialogSubmit" class="action" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

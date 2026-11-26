@@ -1,0 +1,23 @@
+{
+  "title": "山窗｜试印工单",
+  "note": "合成示例。山窗绘稿用于取色及分版，两张独立底片用于套印，阶梯样用于网点量测。",
+  "paper": {"color": "#f7eedc", "widthMm": 210, "heightMm": 297, "dotGain": 0.06, "inkLimit": 1.80},
+  "inks": [
+    {"name": "群青", "hex": "#27456c", "opacity": 0.94, "cost": 1.15},
+    {"name": "珊瑚", "hex": "#be533d", "opacity": 0.88, "cost": 1.00},
+    {"name": "砂金", "hex": "#c89d67", "opacity": 0.83, "cost": 1.18},
+    {"name": "炭黑", "hex": "#342c31", "opacity": 0.92, "cost": 1.00}
+  ],
+  "zones": [
+    {"name": "右上细刻保留", "kind": "rect", "role": "protect", "points": [[0.63,0.14],[0.89,0.39]], "weight": 1},
+    {"name": "接缝查样", "kind": "rect", "role": "warning", "points": [[0.36,0.23],[0.59,0.67]], "weight": 1}
+  ],
+  "assets": [
+    {"title": "均光参考纸", "file": "paper.png"},
+    {"title": "合成墨量阶梯", "file": "density.png"},
+    {"title": "山窗修订稿", "file": "window-revision.png"},
+    {"title": "珊瑚底片", "file": "plate-coral.png"},
+    {"title": "群青底片", "file": "plate-blue.png"},
+    {"title": "山窗原稿", "file": "window.png"}
+  ]
+}

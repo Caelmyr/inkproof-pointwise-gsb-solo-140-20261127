@@ -1,0 +1,185 @@
+from itertools import combinations
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+from .artifacts import composite_preview, csv_output, delta_heatmap, json_output, photo, plate, tile_panels
+from .models import PressError, Result, choose, format_ratio, integer, number, rounded
+from .press import PLATE_KINDS, plane_options, render_impression
+from .raster import normalize_shape, plate_from_raster, tint_coverage
+from .zones import allowed_mask, component_bounds
+
+
+def physical_volume(coats, areas, deposit, waste, copies):
+    volume = coats * areas * deposit * copies / 1000
+    return volume, volume * (1 + waste)
+
+
+def supply_plan(job):
+    settings = job.settings
+    count = integer(settings.get("copies", 50), "本次印量", 1, 100_000)
+    margin = number(settings.get("waste", 0.12), "准备损耗", 0, 0.95)
+    ml_m2 = number(settings.get("supply", 13.8), "实地上墨毫升/平方米", 0.03, 300)
+    paper_width = number(settings.get("width", job.paper.width_mm), "墨版可印宽 mm", 1, 1500)
+    paper_height = number(settings.get("height", job.paper.height_mm), "墨版可印高 mm", 1, 1500)
+    physical_area = paper_width * paper_height / 1_000_000
+    threshold = number(settings.get("floor", 0.001), "低墨量忽略下限", 0, 0.2)
+    use = plane_options(job)
+    gain = number(settings.get("gain", job.paper.dot_gain), "斑点增益", -0.35, 0.5)
+    press = render_impression(use, job.paper, "opaque", dot_gain=gain)
+    mask = allowed_mask(press.valid.shape, job.project["zones"])
+    stack = np.where(mask[..., None], press.layers, 0)
+    stack = np.where(stack < threshold, 0, stack)
+    unit = 0
+    need = 0
+    rows = []
+    for index, (_, _, _, ink) in enumerate(use):
+        layer = stack[..., index]
+        coverage = float(layer.mean())
+        usage, total = physical_volume(coverage, physical_area, ml_m2 * 1000 * ink.cost, margin, count)
+        unit += usage
+        need += total
+        rows.append({
+            "墨序": index + 1,
+            "墨名": ink.name,
+            "实际涂布面积 cm²": rounded(physical_area * 10_000 * coverage, 3),
+            "每张估算 ml": rounded(usage / count, 4),
+            "整批实耗 ml": rounded(usage, 3),
+            "备料 ml": rounded(total, 3),
+        })
+    heat = np.sum(stack * np.array([info[3].cost for info in use]), axis=-1)
+    warnings = ["估计按覆盖分数与墨系数积分。丝网残墨、批间清洗及实际吸收需自行计入准备损耗。"]
+    return Result({
+        "印次": count, "估算耗墨 ml": rounded(unit), "含损耗备料 ml": rounded(need),
+        "图样面积 cm²": rounded(physical_area * 10_000),
+    }, [
+        photo("loads", "用墨集中图", delta_heatmap(heat, max(1, job.paper.ink_limit), mask), "primary"),
+        csv_output("consumption", "墨层备料表", rows),
+        json_output("batch", "估算输入", {"copies": count, "preparedWaste": margin, "depositMlPerM2": ml_m2, "printSizeMm": [paper_width, paper_height], "paper": job.paper.public()}),
+    ], rows, warnings)
+
+
+def portrait_overlap(a, b, threshold):
+    ma = a >= threshold
+    mb = b >= threshold
+    intersects = ma & mb
+    union = ma | mb
+    return int(ma.sum()), int(mb.sum()), intersects, union
+
+
+def draw_matrix(records, amount, threshold):
+    size = 62
+    padding = 40
+    canvas = Image.new("RGB", (size * amount + padding * 2, size * amount + padding * 2), (245, 241, 233))
+    draw = ImageDraw.Draw(canvas)
+    color = np.array((223, 237, 232), dtype=float)
+    accent = np.array((55, 120, 110), dtype=float)
+    for index in range(amount):
+        offset = padding + size * index
+        draw.text((offset + 20, padding - 20), str(index + 1), fill=(36, 45, 45))
+        draw.text((padding - 22, offset + 22), str(index + 1), fill=(36, 45, 45))
+    for index_a in range(amount):
+        for index_b in range(amount):
+            top = padding + size * index_a
+            left = padding + size * index_b
+            key = tuple(sorted((index_a, index_b)))
+            strength = records.get(key, 0)
+            filled = tuple((color + (accent - color) * min(strength, 1)).astype(int))
+            draw.rectangle((left + 1, top + 1, left + size - 2, top + size - 2), fill=filled, outline=(226, 225, 216))
+            label = "—" if index_a == index_b else f"{strength * 100:.0f}%"
+            draw.text((left + 12, top + 23), label, fill=(255, 255, 255) if strength > 0.70 else (36, 45, 45))
+    draw.text((7, canvas.height - 19), f"threshold {threshold:.2f}", fill=(36, 45, 45))
+    return canvas
+
+
+def overlap_report(job):
+    settings = job.settings
+    floor = number(settings.get("threshold", 0.3), "参与叠墨的墨层下限", 0.01, 1)
+    use = plane_options(job)
+    press = render_impression(use, job.paper, "opaque", dot_gain=0)
+    mask = allowed_mask(press.valid.shape, job.project["zones"])
+    layers = press.layers * mask[..., None]
+    summary = {}
+    rows = []
+    outputs = []
+    per_pixel = (layers >= floor).sum(axis=-1)
+    for a, b in combinations(range(layers.shape[-1]), 2):
+        ca, cb, common, union = portrait_overlap(layers[..., a], layers[..., b], floor)
+        both = int(common.sum())
+        amount = int(union.sum())
+        proportion = both / amount if amount else 0
+        summary[(a, b)] = proportion
+        rows.append({
+            "两张墨版": f"{a + 1} / {b + 1}",
+            "第一版有效 px": ca,
+            "第二版有效 px": cb,
+            "重叠 px": both,
+            "相对并集 %": format_ratio(proportion),
+            "仅第一版 px": ca - both,
+            "仅第二版 px": cb - both,
+        })
+        if both:
+            outputs.append(plate(f"pair-{a+1}-{b+1}", f"第 {a+1} 与 {b+1} 版重叠墨层", common))
+    outputs.insert(0, photo("pairs", "墨版重叠矩阵", draw_matrix(summary, layers.shape[-1], floor), "primary"))
+    outputs += [
+        photo("counts", "每个位置参与墨版数", delta_heatmap(per_pixel, layers.shape[-1], mask)),
+        csv_output("overlaps", "两两叠合表", rows),
+    ]
+    return Result({
+        "版数": layers.shape[-1], "叠合范围 px": int((per_pixel >= 2).sum()),
+        "最高版数": int(per_pixel.max()), "最重叠比例 %": format_ratio(max(summary.values(), default=0)),
+    }, outputs, rows)
+
+
+def edge_risk(mask, short, long):
+    padded = np.pad(mask, 1, constant_values=False)
+    inner_distance = ndimage.distance_transform_edt(padded)[1:-1, 1:-1]
+    too_fine = mask & (inner_distance <= short)
+    if long <= short:
+        return too_fine
+    dependable = mask & (inner_distance >= long)
+    if not dependable.any():
+        return too_fine
+    nearest = ndimage.distance_transform_edt(~dependable)
+    long_range = long * 1.25
+    return too_fine & (nearest > long_range)
+
+
+def film_limits(job):
+    settings = job.settings
+    kind = choose(settings.get("inkFrom", "dark"), PLATE_KINDS, "色版覆盖取法")
+    threshold = number(settings.get("threshold", 0.5), "读作实地门槛", 0.01, 1)
+    widths = settings.get("lineWidths", [1.0, 2.5])
+    from .models import vector
+    small, big = vector(widths, "细线和实地宽", 2, 0.25, 100)
+    if big < small:
+        raise PressError("实地区参考直径须大于细线界限。")
+    height, width = job.first.rgba.shape[:2]
+    permitted = allowed_mask((height, width), job.project["zones"])
+    combined = []
+    rows = []
+    previews = []
+    for i, image in enumerate(job.inputs, 1):
+        rest = normalize_shape(image.rgba, width, height, "equal")
+        sampled = plate_from_raster(rest, kind)
+        mask = (sampled >= threshold) & permitted
+        fine = edge_risk(mask, small / 2, big / 2)
+        combined.append(fine)
+        affected = int(fine.sum())
+        rows.append({
+            "版序": i, "墨版": image.label, "过细像素": affected,
+            "通用实地像素": int(mask.sum()), "过细区数": len(component_bounds(fine, limit=120)),
+        })
+        image = tint_coverage(sampled, job.inks[(i - 1) % len(job.inks)].unit_rgb, job.paper.unit_rgb)
+        previews.append(("", composite_preview(image, [(fine, (221, 86, 57), 0.8)])))
+    any_fine = np.logical_or.reduce(combined)
+    result = [
+        photo("films", "细端校样合集", tile_panels(previews, columns=min(3, len(previews))), "primary"),
+        plate("limit", "任一印版的过细区", any_fine),
+        csv_output("preflight", "各版细端检查", rows),
+    ]
+    return Result({
+        "墨版数": len(job.inputs), "建议复核像素": int(any_fine.sum()),
+        "至少一处风险的版": sum(bool(entry.any()) for entry in combined),
+    }, result, rows)
