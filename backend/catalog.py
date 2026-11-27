@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 import json
 
 from . import chromatic, comparison_sheet, diagnostics, drift, film_tests, reproduction
-from . import calibrate, compare, film, impose, inventory, press, register, retouch, screen, separation, tone, trap
+from . import calibrate, compare, film, impose, inventory, mixed_impose, press, register, retouch, screen, separation, tone, trap
 from .models import PressError, flag, integer, mapping, number, trimmed
 
 
@@ -254,6 +254,17 @@ TOOLS_LIST = [
         numeric("marginX", "左右留边 mm", 0, 449.5, 8, 0.1), numeric("marginY", "上下留边 mm", 0, 449.5, 8, 0.1),
         numeric("finalWidth", "拼接总宽 mm", 5, 2500, 350, 0.5), numeric("overlap", "相邻纸重叠 mm", 0, 900, 8, 0.1),
         numeric("dpi", "分张 DPI", 36, 300, 75, 1), switch("transparent", "输出透明底"),
+    )),
+    Tool("mixed-sheet", "output", "双刀序混排拼版", "两种小票混排，保证每刀贯穿当时纸片且不切进保护区，按输出像素逐刀核验。", 2, 2, mixed_impose.mixed_imposition, (
+        numeric("width", "纸宽 mm", 25, 900, 210, 0.1), numeric("height", "纸高 mm", 25, 900, 297, 0.1),
+        numeric("marginX", "左右留边 mm", 0, 449.5, 8, 0.1), numeric("marginY", "上下留边 mm", 0, 449.5, 8, 0.1),
+        numeric("gapX", "横向刀缝 mm", 0.2, 100, 3, 0.1), numeric("gapY", "纵向刀缝 mm", 0.2, 100, 3, 0.1),
+        numeric("t1Width", "票种1 成品宽 mm", 5, 800, 90, 0.1), numeric("t1Height", "票种1 成品高 mm", 5, 800, 50, 0.1),
+        integer_field("t1Copies", "票种1 需求份数", 1, 1200, 4), switch("t1Turnable", "票种1 允许 90° 转向"),
+        numeric("t2Width", "票种2 成品宽 mm", 5, 800, 70, 0.1), numeric("t2Height", "票种2 成品高 mm", 5, 800, 40, 0.1),
+        integer_field("t2Copies", "票种2 需求份数", 1, 1200, 20), switch("t2Turnable", "票种2 允许 90° 转向", True),
+        numeric("dpi", "输出 DPI", 36, 2400, 300, 1),
+        option("mirror", "片向", {"none": "不镜像", "mirror": "左右镜像", "flip": "上下倒置", "rotate180": "旋转 180°"}, "none"),
     )),
     Tool("film-preflight", "output", "出片前细线检查", "从整叠印版筛出缺少足够宽实地的细弱位置。", 1, 6, inventory.film_limits, (
         FROM_IMAGE, THRESHOLD, structured("lineWidths", "过细、实地的宽度 px", [1, 2.5]),
