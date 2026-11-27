@@ -17,6 +17,7 @@ class Field:
     step: float | None = None
     options: dict = field(default_factory=dict)
     hint: str = ""
+    hidden: bool = False
 
     def public(self):
         return {
@@ -60,7 +61,8 @@ class Tool:
     def public(self):
         return {
             "key": self.key, "category": self.category, "title": self.title, "description": self.description,
-            "minInputs": self.inputs_min, "maxInputs": self.inputs_max, "fields": [entry.public() for entry in self.fields],
+            "minInputs": self.inputs_min, "maxInputs": self.inputs_max,
+            "fields": [entry.public() for entry in self.fields if not entry.hidden],
         }
 
     def parse(self, value):
@@ -122,6 +124,57 @@ TRACE = structured("points", "走线位置", hint="打开图上标定后逐点�
 DPI = numeric("dpi", "输出 DPI", 36, 2400, 300, 1)
 THRESHOLD = numeric("threshold", "墨层门槛", 0.01, 0.99, 0.5)
 PLANE_FIELDS = (FROM_IMAGE, FIT, OFFSET, INK_SEQUENCE)
+
+WET_PAIRS = structured(
+    "wetPairs", "不能湿叠的墨对", [],
+    hint="墨色编号从 0 起，也可写墨名，如 [[0,3],[\"群青\",\"炭黑\"]]。同一趟湿印里相碰须停机等干。",
+)
+WET_EXPOSE = numeric(
+    "wetExpose", "还能露多少湿底（上限）", 0, 4, None, 0.01,
+    hint="压印后允许仍露出的湿底量；先按盖墨量算藏住，再把带起量加回露出。留空不限。",
+)
+MAX_DRIES = integer_field("maxDries", "最多能等干几次", 0, 6, None, hint="即最多停机点；留空允许每版之间都等干。")
+PICKUP_CAPS = structured(
+    "pickupCaps", "各色带墨上限（试条）", None,
+    hint="按工单墨号填，如 [0.3,0.25,0.4,0.2]；也可 {\"群青\":0.3}。按本次盖墨量折算，留空用各墨默认 0.5。",
+)
+PLAN_GOAL = option(
+    "planGoal", "顺序与停机的取舍",
+    {"stops": "少停机优先（同档选最贴稿）", "balance": "少停机与贴稿均衡", "color": "贴稿优先（同误差选少停机）"},
+    "stops", hint="校样会列出全部可行顺序的停机—成色取舍，但只采用其中一套。",
+)
+PROTECT_SEPARATORS = switch("protectSeparators", "保住隔墨的必要墨量", True)
+KNOCK_STOPS = structured(
+    "stops", "已等干的停机点", None,
+    hint="首选长度为版数−1 的真假数组，如 [false,true] 表示第 2 手印完后停机；整数按第几种手后填，[2] 同义。留空且给了最多等干次数时自动排，否则按全程同趟湿印。",
+)
+
+ORDER_KEYS = ("planOrder", "printOrder", "adoptedOrder", "wetOrder", "sequenceOrder")
+
+
+def wet_alias_fields(declared=()):
+    """为兼容不同命名习惯，把近义设置名登记为隐藏的宽松 JSON 字段。"""
+    from .wetstack import CAP_KEYS, DRY_KEYS, EXPOSE_KEYS, GOAL_KEYS, PAIR_KEYS, PROTECT_KEYS, STOP_KEYS, WET_CONTAINER_KEYS
+    names = []
+    for group in (PAIR_KEYS, EXPOSE_KEYS, DRY_KEYS, CAP_KEYS, STOP_KEYS, GOAL_KEYS, PROTECT_KEYS, ORDER_KEYS,
+                  WET_CONTAINER_KEYS, ("order",)):
+        names.extend(group)
+    taken = set(declared)
+    fields = []
+    for name in dict.fromkeys(names):
+        if name in taken:
+            continue
+        taken.add(name)
+        fields.append(Field(name, name, "json", None, hidden=True))
+    return tuple(fields)
+
+
+WET_PROOF_FIELDS = (WET_PAIRS, WET_EXPOSE, MAX_DRIES, PICKUP_CAPS, PLAN_GOAL)
+WET_KNOCK_FIELDS = (WET_PAIRS, KNOCK_STOPS, WET_EXPOSE, MAX_DRIES, PICKUP_CAPS, PROTECT_SEPARATORS)
+WET_PROOF_ALIASES = wet_alias_fields(declared={f.name for f in PLANE_FIELDS + WET_PROOF_FIELDS} | {"method", "gain"})
+WET_KNOCK_ALIASES = wet_alias_fields(
+    declared={f.name for f in PLANE_FIELDS + WET_KNOCK_FIELDS} | {"order", "reserve", "guard"}
+)
 
 
 TOOLS_LIST = [
@@ -202,17 +255,19 @@ TOOLS_LIST = [
         FROM_IMAGE, numeric("threshold", "有效墨层", 0.01, 1, 0.35), numeric("radius", "查缝半径 px", 1, 80, 5, 0.5),
         integer_field("minArea", "最小区 px", 1, 3000, 2),
     )),
-    Tool("proof", "press", "叠印校样", "在当前纸张上按墨序、版位与扩张量预览真实成色。", 1, 6, press.press_proof, (
+    Tool("proof", "press", "叠印校样", "在当前纸张上按墨序、版位与扩张量预览真实成色；可填禁配湿叠墨对、湿底露出上限、等干次数与各色带墨上限，枚举出唯一采用的顺序和停机点并展示取舍。", 1, 6, press.press_proof, (
         *PLANE_FIELDS, option("method", "墨层模拟", PRESS_METHOD, "opaque"), DOT_GAIN,
+        *WET_PROOF_FIELDS, *WET_PROOF_ALIASES,
     )),
     Tool("inspect", "press", "试印放行线", "沿试印图上的路径读墨密，标出越界段和无法取样的地方。", 1, 1, press.press_check, (
         READING, TRACE, numeric("low", "可接受下限", 0, 1, 0.15), numeric("high", "可接受上限", 0, 1, 0.95),
         numeric("maxBad", "最长允许越界 px", 0, 1800, 3, 0.25), numeric("pixelMm", "比例 mm/px", 0.001, 50, 0.15, 0.001),
     )),
     Tool("swatch-measure", "press", "分区墨密", "画面按指定工作区统计亮暗端和中位墨密。", 1, 1, press.swatch_measure, (READING,)),
-    Tool("knockouts", "press", "面墨扣空", "按叠印顺序从底墨扣去上层所在区域，照看底墨余量。", 2, 6, film.proof_knockouts, (
+    Tool("knockouts", "press", "面墨扣空", "按叠印顺序从底墨扣去上层所在区域，照看底墨余量；湿叠配置下把已等干与同趟湿底分开，保住会令禁配湿底重新露出的隔墨必要墨量。", 2, 6, film.proof_knockouts, (
         *PLANE_FIELDS, structured("order", "由底到面版号", hint="从 0 起且每版使用一次。留空按源图顺序。"),
         numeric("reserve", "为面墨扣空强度", 0, 1, 1), numeric("guard", "底墨保留比例", 0, 1, 0),
+        *WET_KNOCK_FIELDS, *WET_KNOCK_ALIASES,
     )),
     Tool("ink-supply", "press", "印程备料", "依据实际覆盖比例和压印数量估计需要准备多少墨。", 1, 6, inventory.supply_plan, (
         *PLANE_FIELDS, DOT_GAIN, integer_field("copies", "印量", 1, 100000, 50),

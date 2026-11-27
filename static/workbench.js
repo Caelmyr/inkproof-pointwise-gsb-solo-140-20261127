@@ -772,7 +772,7 @@ function settingsEditor() {
   colorsBox.append(node("legend", "专色（默认印色顺序）"));
   const inkFields = [];
   const inkList = node("div");
-  const addInk = button("增加一种墨", "small-button", () => pushInk({name: "", hex: "#262d36", opacity: 0.88, cost: 1}));
+  const addInk = button("增加一种墨", "small-button", () => pushInk({name: "", hex: "#262d36", opacity: 0.88, cost: 1, pickup: 0.5}));
   colorsBox.append(inkList, addInk);
 
   function pushInk(ink) {
@@ -782,6 +782,7 @@ function settingsEditor() {
       hex: inputColor(ink.hex),
       opacity: numberControl(ink.opacity, {min: 0.06, max: 1, step: 0.01}),
       cost: numberControl(ink.cost, {min: 0.1, max: 10, step: 0.01}),
+      pickup: numberControl(ink.pickup === undefined ? 0.5 : ink.pickup, {min: 0, max: 4, step: 0.01}),
     };
     const row = node("div", null, "ink-editor");
     const remove = button("删除", "small-button", () => {
@@ -793,14 +794,21 @@ function settingsEditor() {
       row.remove();
       addInk.disabled = false;
     });
-    row.append(labelControl("墨名", item.name), labelControl("墨色", item.hex), labelControl("遮盖值", item.opacity), labelControl("耗墨系数", item.cost), remove);
+    row.append(
+      labelControl("墨名", item.name), labelControl("墨色", item.hex),
+      labelControl("遮盖值", item.opacity), labelControl("耗墨系数", item.cost),
+      labelControl("试条带墨上限", item.pickup), remove,
+    );
     inkFields.push(item);
     inkList.append(row);
     addInk.disabled = inkFields.length >= 6;
   }
   project.inks.forEach(pushInk);
   setupDialog("纸张与专色", [labelControl("工作单名", title), labelControl("工单备注", note), paper, colorsBox], "保存工单", async () => {
-    const inks = inkFields.map((item) => ({name: item.name.value, hex: item.hex.value, opacity: item.opacity.valueAsNumber, cost: item.cost.valueAsNumber}));
+    const inks = inkFields.map((item) => ({
+      name: item.name.value, hex: item.hex.value, opacity: item.opacity.valueAsNumber,
+      cost: item.cost.valueAsNumber, pickup: item.pickup.valueAsNumber,
+    }));
     await updateConfiguration({
       title: title.value, note: note.value, inks,
       paper: {color: colors.value, widthMm: width.valueAsNumber, heightMm: height.valueAsNumber, dotGain: gain.valueAsNumber, inkLimit: inkLimit.valueAsNumber},

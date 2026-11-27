@@ -67,6 +67,7 @@ class Ink:
     hex: str
     opacity: float = 0.86
     cost: float = 1.0
+    pickup: float = 0.5
 
     @property
     def rgb(self):
@@ -82,6 +83,7 @@ class Ink:
             "hex": self.hex,
             "opacity": self.opacity,
             "cost": self.cost,
+            "pickup": self.pickup,
         }
 
 
@@ -276,11 +278,17 @@ def read_rgb(value, label):
 
 def read_ink(value, index):
     value = mapping(value, f"第 {index} 色")
+    pickup_value = value.get("pickup")
+    if pickup_value is None:
+        pickup_value = value.get("pickupCap", value.get("lift", value.get("liftCap", 0.5)))
+    if pickup_value is None:
+        pickup_value = 0.5
     return Ink(
         trimmed(value.get("name"), f"第 {index} 色墨名", 28),
         read_hex(value.get("hex"), f"第 {index} 色"),
         number(value.get("opacity", 0.86), "墨层不透明度", 0.06, 1),
         number(value.get("cost", 1.0), "墨量系数", 0.1, 10),
+        number(pickup_value, "带墨上限", 0, 4),
     )
 
 

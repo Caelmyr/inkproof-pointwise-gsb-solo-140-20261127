@@ -344,7 +344,7 @@ dialog::backdrop { background: #17232bb3; }
 #dialogBody fieldset { border: 1px solid var(--fine); margin: 8px 0; padding: 7px 10px 9px; }
 #dialogBody legend { color: var(--soft); font-weight: 700; }
 .dialog-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px 7px; }
-.ink-editor { display: grid; grid-template-columns: minmax(80px, 1fr) 56px 68px 68px 48px; gap: 6px; margin: 4px 0; align-items: end; }
+.ink-editor { display: grid; grid-template-columns: minmax(72px, 1fr) 50px 58px 56px 64px 44px; gap: 6px; margin: 4px 0; align-items: end; }
 .ink-editor input[type=color], #dialogBody input[type=color] { padding: 2px; min-height: 32px; }
 .empty-note { color: var(--soft); margin-block: 8px; }
 @media (max-width: 1080px) {
