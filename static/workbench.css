@@ -314,6 +314,8 @@ h1, h2, h3, p { margin: 0; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 7px; }
 .fields .wide { grid-column: 1 / -1; }
 .field-pick { align-self: start; }
+.adopt-bar { width: 100%; margin: 8px 0 4px; padding: 9px 10px; font-weight: 700; border-color: #2f8f65; color: #246c4d; }
+.adopt-bar:hover { border-color: #246c4d; color: #174a35; }
 .form-submit { margin-top: 14px; }
 .action { color: #fff8ed; background: var(--blue); border-color: var(--blue); padding: 8px 13px; }
 .action:hover { background: #22465c; border-color: #22465c; }

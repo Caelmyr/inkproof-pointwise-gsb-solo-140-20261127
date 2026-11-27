@@ -15,8 +15,8 @@ const state = {
   run: null, previewKey: null, recorder: null, busy: false, dialogAction: null, toastTimer: null,
 };
 
-const roleNames = {sample: "取样", protect: "保护", warning: "核查", exclude: "排除", anchor: "定位"};
-const roleColors = {sample: "#2b758f", protect: "#bb4c3f", warning: "#9a621f", exclude: "#564d66", anchor: "#4b6d46"};
+const roleNames = {sample: "取样", protect: "保护", warning: "核查", exclude: "排除", anchor: "定位", line: "压实细线", blank: "留白"};
+const roleColors = {sample: "#2b758f", protect: "#bb4c3f", warning: "#9a621f", exclude: "#564d66", anchor: "#4b6d46", line: "#2f8f65", blank: "#c9851b"};
 const nowText = new Intl.DateTimeFormat("zh-CN", {month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"});
 
 function node(tag, text, className) {
@@ -383,6 +383,14 @@ function renderOutputs() {
     metrics.append(cell);
   }
   const content = [title, metrics];
+  const barChoice = run.outputs.find((item) => item.key === "bar-choice");
+  if (barChoice) {
+    if (run.summary["横杆选位"] === "可采用" && run.summary["建议版位 px"] !== "无") {
+      content.push(button("采用此版位，并用试印放行线复查", "tool-button adopt-bar", () => adoptBarAndReview(run, barChoice)));
+    } else {
+      content.push(node("p", "无可用位置：两处底线不能在整段游隙内同时守住。", "result-warning"));
+    }
+  }
   content.push(...run.warnings.map((warning) => node("p", warning, "result-warning")));
   if (run.table.length) content.push(resultTable(run.table));
   const actions = node("div", null, "archive-actions");
@@ -442,8 +450,9 @@ function selectTool(value) {
   dom.toolIntro.textContent = state.tool.description;
   state.inputIds = state.inputIds.slice(0, state.tool.maxInputs);
   if (!state.inputIds.length && state.tool.maxInputs && currentAsset()) state.inputIds.push(state.sourceId);
-  if (state.recorder?.type === "points") stopCapture();
-  dom.toolFields.replaceChildren(...state.tool.fields.map(toolField));
+  if (state.recorder) stopCapture();
+  dom.toolFields.replaceChildren(...state.tool.fields.filter((spec) => !spec.hidden).map(toolField));
+  toggleBarFields();
   renderInputSelection();
   renderLibrary();
 }
@@ -494,13 +503,36 @@ function toolField(spec) {
     const pick = button("在原稿上取点", "small-button field-pick", () => startPoints(input));
     container.append(pick);
   }
+  if (spec.name === "lineMarks") {
+    container.append(button("在图上标细线（逐点，再点按钮完成此线）", "small-button field-pick", () => startLineMarks(input)));
+  }
+  if (spec.name === "blankMarks") {
+    container.append(button("在图上拖留白框（可连续拖多块）", "small-button field-pick", () => startBlankMarks(input)));
+  }
+  if (spec.name !== "barOptimize" && BAR_FIELD_NAMES.has(spec.name)) container.classList.add("bar-field");
+  if (spec.name === "barOptimize") input.addEventListener("change", toggleBarFields);
   if (spec.hint) container.append(node("small", spec.hint));
   return container;
+}
+
+const BAR_FIELD_NAMES = new Set([
+  "lineMarks", "blankMarks", "barEnds", "play", "lineMin", "blankMax", "lineWidth",
+  "positionStep", "pixelMm", "drifts", "driftStep",
+]);
+
+function toggleBarFields() {
+  // The marker and tolerance fields stay visible so they can be inspected or
+  // filled directly. Empty marker arrays make the backend skip optimization.
+  for (const container of dom.toolFields.querySelectorAll(".bar-field")) {
+    container.hidden = false;
+    for (const input of container.querySelectorAll("input, textarea, select, button")) input.disabled = false;
+  }
 }
 
 function settingsFromForm() {
   const output = {};
   for (const input of dom.toolFields.querySelectorAll("[data-kind]")) {
+    if (input.disabled) continue;
     const kind = input.dataset.kind;
     if (kind === "bool") output[input.name] = input.checked;
     else if (input.value.trim() !== "") {
@@ -558,17 +590,38 @@ function canvasPoint(event) {
 function drawZone(context, zone, dimensions) {
   const [width, height] = dimensions;
   const points = zone.points.map(([x, y]) => [x * width, y * height]);
-  if (points.length < 2) return;
+  if (!points.length) return;
   context.strokeStyle = roleColors[zone.role] || "#c45b32";
   context.fillStyle = context.strokeStyle + "24";
   context.lineWidth = 1.8;
   const first = points[0];
-  const second = points[1];
+  const second = points[1] || first;
+  if (points.length === 1 && (zone.kind === "line" || zone.kind === "polyline")) {
+    context.beginPath();
+    context.fillStyle = context.strokeStyle;
+    context.arc(...first, 4, 0, Math.PI * 2);
+    context.fill();
+    return;
+  }
+  if (points.length < 2) return;
   if (zone.kind === "rect") {
     const w = second[0] - first[0];
     const h = second[1] - first[1];
     context.strokeRect(...first, w, h);
     context.fillRect(...first, w, h);
+  } else if (zone.kind === "line" || zone.kind === "polyline") {
+    context.beginPath();
+    context.moveTo(...first);
+    for (const point of points.slice(1)) context.lineTo(...point);
+    context.stroke();
+    for (const point of points) {
+      context.beginPath();
+      context.fillStyle = roleColors[zone.role] || "#2f8f65";
+      context.arc(...point, 3.2, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "#fbf6ea";
+      context.stroke();
+    }
   } else {
     context.beginPath();
     if (zone.kind === "ellipse") {
@@ -612,8 +665,16 @@ function drawGuides() {
   if (state.shelf === "zones" || recorder?.type === "zone") {
     for (const zone of state.project.zones) drawZone(context, zone, [width, height]);
   }
-  if (recorder?.start && recorder?.end) {
+  if (recorder?.type === "zone" && recorder.start && recorder.end) {
     drawZone(context, {kind: "rect", role: "sample", points: [recorder.start, recorder.end]}, [width, height]);
+  }
+  if (recorder?.type === "lineMarks") {
+    for (const mark of recorder.marks || []) drawZone(context, {...mark, role: "line", kind: mark.kind || "line"}, [width, height]);
+    if (recorder.points.length) drawZone(context, {kind: "line", role: "line", points: recorder.points}, [width, height]);
+  }
+  if (recorder?.type === "blankMarks") {
+    for (const mark of recorder.marks || []) drawZone(context, {...mark, role: "blank", kind: mark.kind || "rect"}, [width, height]);
+    if (recorder.start && recorder.end) drawZone(context, {kind: "rect", role: "blank", points: [recorder.start, recorder.end]}, [width, height]);
   }
   if (recorder?.type === "points" && recorder.points.length) {
     const points = recorder.points.map(([x, y]) => [x * width, y * height]);
@@ -638,9 +699,13 @@ function stopCapture() {
   const recorder = state.recorder;
   if (!recorder) return;
   state.recorder = null;
-  if (recorder.type === "points" && recorder.control.isConnected) {
-    const pick = recorder.control.parentElement.querySelector("button");
-    pick.textContent = "在原稿上取点";
+  if (recorder.control?.isConnected) {
+    const pick = recorder.control.parentElement.querySelector("button.field-pick") || recorder.control.parentElement.querySelector("button");
+    if (pick) {
+      if (recorder.type === "points") pick.textContent = "在原稿上取点";
+      if (recorder.type === "lineMarks") pick.textContent = "在图上标细线（逐点，再点按钮完成此线）";
+      if (recorder.type === "blankMarks") pick.textContent = "在图上拖留白框（可连续拖多块）";
+    }
   }
   renderCanvas();
   renderLibrary();
@@ -664,11 +729,85 @@ function startPoints(input) {
   announce("在原稿上按顺序点选。");
 }
 
+function readMarksInput(input) {
+  try {
+    const value = JSON.parse(input.value || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function startLineMarks(input) {
+  if (state.recorder?.control === input) {
+    const recorder = state.recorder;
+    if (recorder.type === "lineMarks" && recorder.points.length >= 2) {
+      recorder.marks.push({kind: "line", points: recorder.points});
+      recorder.points = [];
+      input.value = JSON.stringify(recorder.marks);
+      input.parentElement.querySelector("button.field-pick").textContent = "结束细线标定";
+      drawGuides();
+      announce("这条细线已记录；可继续点下一条，或点按钮结束。");
+      return;
+    }
+    stopCapture();
+    return;
+  }
+  if (state.inputIds[0]) state.sourceId = state.inputIds[0];
+  if (!currentAsset()) {
+    announce("先选两张色版，再在图上标细线。", true);
+    return;
+  }
+  if (state.recorder) stopCapture();
+  state.view = "source";
+  state.recorder = {type: "lineMarks", control: input, marks: readMarksInput(input), points: []};
+  input.parentElement.querySelector("button.field-pick").textContent = "完成当前这条线";
+  renderCanvas();
+  announce("沿要压实的细线逐点点击，再点字段按钮完成当前线。");
+}
+
+function startBlankMarks(input) {
+  if (state.recorder?.control === input) {
+    stopCapture();
+    return;
+  }
+  if (state.inputIds[0]) state.sourceId = state.inputIds[0];
+  if (!currentAsset()) {
+    announce("先选两张色版，再框出留白位置。", true);
+    return;
+  }
+  if (state.recorder) stopCapture();
+  state.view = "source";
+  state.recorder = {type: "blankMarks", control: input, marks: readMarksInput(input), start: null, end: null};
+  input.parentElement.querySelector("button.field-pick").textContent = "结束留白标定";
+  renderCanvas();
+  announce("在图上拖出要留白的框；松开后可继续拖下一块。");
+}
+
 dom.guideOverlay.addEventListener("pointerdown", (event) => {
   const recorder = state.recorder;
   const point = canvasPoint(event);
   if (!recorder || !point) return;
   event.preventDefault();
+  if (recorder.type === "lineMarks") {
+    if (recorder.points.length >= 32) {
+      announce("一条线最多 32 点；请点字段按钮完成当前线。", true);
+      return;
+    }
+    recorder.points.push(point);
+    recorder.control.value = JSON.stringify([
+      ...recorder.marks, {kind: "line", points: recorder.points},
+    ]);
+    recorder.control.parentElement.querySelector("button.field-pick").textContent = "完成当前这条线";
+    drawGuides();
+    return;
+  }
+  if (recorder.type === "blankMarks") {
+    recorder.start = point;
+    recorder.end = point;
+    dom.guideOverlay.setPointerCapture(event.pointerId);
+    return;
+  }
   if (recorder.type === "zone") {
     recorder.start = point;
     recorder.end = point;
@@ -685,14 +824,34 @@ dom.guideOverlay.addEventListener("pointerdown", (event) => {
   drawGuides();
 });
 dom.guideOverlay.addEventListener("pointermove", (event) => {
-  if (state.recorder?.type !== "zone" || !state.recorder.start) return;
-  state.recorder.end = canvasPoint(event);
-  drawGuides();
+  const recorder = state.recorder;
+  if ((recorder?.type === "zone" || recorder?.type === "blankMarks") && recorder.start) {
+    recorder.end = canvasPoint(event);
+    drawGuides();
+  }
 });
 dom.guideOverlay.addEventListener("pointerup", (event) => {
-  if (state.recorder?.type !== "zone" || !state.recorder.start) return;
+  const recorder = state.recorder;
+  if (recorder?.type === "blankMarks" && recorder.start) {
+    const end = canvasPoint(event);
+    const start = recorder.start;
+    if (dom.guideOverlay.hasPointerCapture(event.pointerId)) dom.guideOverlay.releasePointerCapture(event.pointerId);
+    recorder.start = null;
+    recorder.end = null;
+    if (!end || Math.abs(start[0] - end[0]) < 0.004 || Math.abs(start[1] - end[1]) < 0.004) {
+      announce("画出更清楚的留白框。", true);
+      drawGuides();
+      return;
+    }
+    recorder.marks.push({kind: "rect", points: [start, end]});
+    recorder.control.value = JSON.stringify(recorder.marks);
+    drawGuides();
+    announce("已记录一块留白；可继续拖，或点字段按钮结束。");
+    return;
+  }
+  if (recorder?.type !== "zone" || !recorder.start) return;
   const end = canvasPoint(event);
-  const start = state.recorder.start;
+  const start = recorder.start;
   if (dom.guideOverlay.hasPointerCapture(event.pointerId)) dom.guideOverlay.releasePointerCapture(event.pointerId);
   stopCapture();
   if (!end || Math.abs(start[0] - end[0]) < 0.005 || Math.abs(start[1] - end[1]) < 0.005) {
@@ -859,6 +1018,28 @@ function showRepeat(run) {
     showRun(response.run);
     const matching = response.comparison.filter((item) => item.match).length;
     announce(`已复作，${matching} / ${response.comparison.length} 份文件与原留样一致。`);
+  });
+}
+
+async function adoptBarAndReview(run, output) {
+  await tryAction(async () => {
+    const choice = await api(output.href);
+    const request = choice.inspectRequest;
+    if (!request?.settings || !Array.isArray(request.inputIds)) throw new Error("这个留样没有可采用的版位设置。");
+    const owner = state.project.id;
+    state.inputIds = request.inputIds.filter((id) => state.project.assets.some((asset) => asset.id === id));
+    setCategory("press", "inspect");
+    for (const [key, value] of Object.entries(request.settings)) {
+      const input = dom.toolFields.querySelector(`[name="${key}"]`);
+      if (!input) continue;
+      if (input.type === "checkbox") input.checked = Boolean(value);
+      else if (input.dataset.kind === "json" || input.dataset.kind === "points") input.value = JSON.stringify(value);
+      else input.value = value;
+    }
+    renderInputSelection();
+    updateRunButton();
+    announce("已采用唯一版位，正在调用现有「试印放行线」按同一走偏逐段复查。");
+    dom.workForm.requestSubmit();
   });
 }
 

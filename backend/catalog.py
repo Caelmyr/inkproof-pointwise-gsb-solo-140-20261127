@@ -17,11 +17,13 @@ class Field:
     step: float | None = None
     options: dict = field(default_factory=dict)
     hint: str = ""
+    hidden: bool = False
 
     def public(self):
         return {
             "name": self.name, "label": self.label, "kind": self.kind, "default": self.default,
-            "min": self.minimum, "max": self.maximum, "step": self.step, "options": self.options, "hint": self.hint,
+            "min": self.minimum, "max": self.maximum, "step": self.step, "options": self.options,
+            "hint": self.hint, "hidden": self.hidden,
         }
 
     def parse(self, value):
@@ -56,6 +58,7 @@ class Tool:
     inputs_max: int
     work: object
     fields: tuple[Field, ...]
+    allow_extra: bool = False
 
     def public(self):
         return {
@@ -67,10 +70,13 @@ class Tool:
         value = mapping(value, "操作设置")
         known = {entry.name: entry for entry in self.fields}
         extra = set(value) - set(known)
-        if extra:
+        if extra and not self.allow_extra:
             label = ", ".join(sorted(extra))[:130]
             raise PressError(f"这项工具不识别以下设置：{label}")
-        return {key: known[key].parse(current) for key, current in value.items()}
+        parsed = {key: known[key].parse(current) for key, current in value.items() if key in known}
+        if self.allow_extra:
+            parsed.update({key: current for key, current in value.items() if key in extra})
+        return parsed
 
     def check_count(self, amount):
         if not self.inputs_min <= amount <= self.inputs_max:
@@ -105,11 +111,19 @@ def structured(name, label, default=None, hint="", kind="json"):
     return Field(name, label, kind, default, hint=hint)
 
 
+def alias(name, kind="json"):
+    """Accepted compatibility name that is not shown as another form row."""
+    return Field(name, name, kind, None, hidden=True)
+
+
 MATERIAL_SOURCE = {
     "dark": "暗为有墨", "light": "亮为有墨", "alpha": "用透明度", "chroma": "任一颜色分量暗",
 }
 FIT_METHODS = {"equal": "同尺寸", "fit": "居中留边", "stretch": "拉伸", "crop": "居中裁满"}
-INSPECTION_SOURCE = {"density": "视觉墨密", "alpha": "透明度", "light": "线性亮度"}
+INSPECTION_SOURCE = {
+    "density": "视觉墨密", "alpha": "透明度", "light": "线性亮度",
+    "coverage": "两版实际覆盖（走偏复查）", "plates": "两版实际覆盖", "union": "两版实际覆盖", "drift": "走偏覆盖",
+}
 PRESS_METHOD = {"opaque": "半遮盖，有先后", "transparent": "透色吸收"}
 FROM_IMAGE = option("inkFrom", "原版墨层", MATERIAL_SOURCE, "dark")
 FIT = option("fit", "不同尺寸的处理", FIT_METHODS, "equal")
@@ -122,6 +136,47 @@ TRACE = structured("points", "走线位置", hint="打开图上标定后逐点�
 DPI = numeric("dpi", "输出 DPI", 36, 2400, 300, 1)
 THRESHOLD = numeric("threshold", "墨层门槛", 0.01, 0.99, 0.5)
 PLANE_FIELDS = (FROM_IMAGE, FIT, OFFSET, INK_SEQUENCE)
+BAR_FIELDS = (
+    Field("barOptimize", "按横杆游隙求稳健版位", "bool", False, hidden=True),
+    structured("lineMarks", "要压实的细线（折线或标记对象数组）", [], hint="点旁按钮沿细线逐点标定；两块标记都填写后会自动计算唯一稳健版位。"),
+    structured("blankMarks", "要留白的位置（矩形/多边形数组）", [], hint="可点字段旁按钮在图上拖框；归一化坐标。"),
+    structured("barEnds", "横杆可连续调整的两端 px", [-8, 8], hint="候选版位会在这两个端点之间连续细化。"),
+    numeric("play", "压印游隙（单侧最大走偏 ±px）", 0, 1800, 1.2, 0.05),
+    numeric("lineMin", "细线最低着墨", 0, 1, 0.6, 0.01),
+    numeric("blankMax", "留白最高沾墨", 0, 1, 0.12, 0.01),
+    numeric("lineWidth", "细线标定宽度 px", 0.1, 120, 2.0, 0.1),
+    numeric("positionStep", "版位初搜步长 px（越小越细）", 0.01, 100, 0.5, 0.01),
+    numeric("pixelMm", "复查比例 mm/px", 0.001, 50, 0.15, 0.001),
+    structured("drifts", "直接指定复查走偏量", None, hint="数字按横偏处理，也可给 [[dx,dy],...]；填写后优先于游隙。"),
+    numeric("driftStep", "游隙生成步长 px", 0.01, 100, 0.1, 0.01),
+    alias("barRange"), alias("barBounds"), alias("barLimits"), alias("barSpan"), alias("barWindow"), alias("bar"),
+    alias("lineZones"), alias("thinLines"), alias("lineAreas"), alias("inkLines"), alias("lines"),
+    alias("blankZones"), alias("blankAreas"), alias("blanks"), alias("clearAreas"), alias("whitespace"),
+    alias("lineMinInk"), alias("minLineInk"), alias("minimumInk"), alias("minInk"), alias("lineThreshold"),
+    alias("lineFloor"), alias("inkFloor"), alias("lineCoverageMin"), alias("minLineCoverage"),
+    alias("blankMaxInk"), alias("maxBlankInk"), alias("maximumStain"), alias("maxStain"), alias("maxInk"), alias("blankThreshold"),
+    alias("blankCeiling"), alias("stainCeiling"), alias("blankCoverageMax"), alias("maxBlankCoverage"), alias("stainLimit"),
+    alias("barStart"), alias("barEnd"), alias("barMin"), alias("barMax"), alias("rodRange"), alias("railRange"),
+    alias("clearance"), alias("slop"), alias("gap"), alias("wiggle"), alias("pressPlay"), alias("shiftRange"), alias("wanderRange"),
+    alias("driftOffsets"), alias("driftWindow"), alias("driftRange"),
+    alias("limits"), alias("thresholds"), alias("lineZoneNames"), alias("lineNames"),
+    alias("blankZoneNames"), alias("blankNames"), alias("searchStep"),
+    alias("optimize"), alias("robust"), alias("solveBar"), alias("barChoice"),
+    alias("barFit"), alias("optimization"), alias("config"), alias("constraints"), alias("targets"),
+    alias("横杆两端"), alias("横杆范围"), alias("横杆可调两端"), alias("版位范围"),
+    alias("压印游隙"), alias("游隙"), alias("游隙量"),
+    alias("细线标记"), alias("要压实的细线"), alias("压实细线"),
+    alias("留白标记"), alias("要留白的位置"), alias("留白区域"),
+    alias("细线最低着墨"), alias("最低着墨"), alias("留白最高沾墨"), alias("最高沾墨"),
+)
+DRIFT_REVIEW_FIELDS = (
+    structured("drifts", "同一次走偏量（数字或 [dx,dy] 数组）", None, hint="每个走偏单独量连续漏墨，不会跨走偏拼接。"),
+    numeric("play", "压印游隙（单侧 ±px）", 0, 1800, None, 0.05),
+    structured("driftWindow", "走偏范围 [左端,右端] px", None),
+    numeric("driftStep", "走偏取样步长 px", 0.01, 100, 0.5, 0.01),
+    alias("driftOffsets"), alias("driftRange"), alias("clearance"), alias("slop"),
+    alias("走偏量"), alias("同次走偏"), alias("走偏方案"), alias("压印游隙"), alias("游隙"),
+)
 
 
 TOOLS_LIST = [
@@ -202,12 +257,14 @@ TOOLS_LIST = [
         FROM_IMAGE, numeric("threshold", "有效墨层", 0.01, 1, 0.35), numeric("radius", "查缝半径 px", 1, 80, 5, 0.5),
         integer_field("minArea", "最小区 px", 1, 3000, 2),
     )),
-    Tool("proof", "press", "叠印校样", "在当前纸张上按墨序、版位与扩张量预览真实成色。", 1, 6, press.press_proof, (
-        *PLANE_FIELDS, option("method", "墨层模拟", PRESS_METHOD, "opaque"), DOT_GAIN,
+    Tool("proof", "press", "叠印校样", "在当前纸张上按墨序、版位与扩张量预览真实成色，并可按横杆游隙求唯一守得住的版位。", 1, 6, press.press_proof, (
+        *PLANE_FIELDS, option("method", "墨层模拟", PRESS_METHOD, "opaque"), DOT_GAIN, *BAR_FIELDS,
     )),
-    Tool("inspect", "press", "试印放行线", "沿试印图上的路径读墨密，标出越界段和无法取样的地方。", 1, 1, press.press_check, (
-        READING, TRACE, numeric("low", "可接受下限", 0, 1, 0.15), numeric("high", "可接受上限", 0, 1, 0.95),
+    Tool("inspect", "press", "试印放行线", "沿试印图上的路径读墨密；两版时按同一次走偏分别量实际覆盖的最长连续漏墨，并标缺证。", 1, 2, press.press_check, (
+        READING, TRACE, *PLANE_FIELDS, DOT_GAIN,
+        numeric("low", "可接受下限", 0, 1, 0.15), numeric("high", "可接受上限", 0, 1, 0.95),
         numeric("maxBad", "最长允许越界 px", 0, 1800, 3, 0.25), numeric("pixelMm", "比例 mm/px", 0.001, 50, 0.15, 0.001),
+        *DRIFT_REVIEW_FIELDS,
     )),
     Tool("swatch-measure", "press", "分区墨密", "画面按指定工作区统计亮暗端和中位墨密。", 1, 1, press.swatch_measure, (READING,)),
     Tool("knockouts", "press", "面墨扣空", "按叠印顺序从底墨扣去上层所在区域，照看底墨余量。", 2, 6, film.proof_knockouts, (

@@ -65,7 +65,7 @@ def read_zone(value, index):
     return Zone(
         trimmed(value.get("name", f"区 {index + 1}"), "区域名称", 30),
         kind,
-        choose(value.get("role", "sample"), {"sample", "protect", "exclude", "warning", "anchor"}, "区域用途"),
+        choose(value.get("role", "sample"), {"sample", "protect", "exclude", "warning", "anchor", "line", "blank"}, "区域用途"),
         normalized,
         number(value.get("weight", 1), "区域权重", 0.05, 12),
     )
