@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 import json
 
 from . import chromatic, comparison_sheet, diagnostics, drift, film_tests, reproduction
-from . import calibrate, compare, film, impose, inventory, press, register, retouch, screen, separation, tone, trap
+from . import calibrate, compare, film, impose, inventory, press, register, retouch, routes, screen, separation, tone, trap
 from .models import PressError, flag, integer, mapping, number, trimmed
 
 
@@ -17,11 +17,13 @@ class Field:
     step: float | None = None
     options: dict = field(default_factory=dict)
     hint: str = ""
+    hidden: bool = False
 
     def public(self):
         return {
             "name": self.name, "label": self.label, "kind": self.kind, "default": self.default,
             "min": self.minimum, "max": self.maximum, "step": self.step, "options": self.options, "hint": self.hint,
+            "hidden": self.hidden,
         }
 
     def parse(self, value):
@@ -105,6 +107,47 @@ def structured(name, label, default=None, hint="", kind="json"):
     return Field(name, label, kind, default, hint=hint)
 
 
+def hidden_alias(name, kind="json"):
+    if kind == "int":
+        return Field(name, name, "int", None, 0, 100000, 1, hidden=True)
+    if kind == "num":
+        return Field(name, name, "num", None, -1.0, 100000.0, 0.1, hidden=True)
+    return Field(name, name, kind, None, hidden=True)
+
+
+DUAL_ROUTE_FIELDS = (
+    Field("inkPoints", "墨桥要连的两点", "points", None,
+          hint="点“在图上点两点”，依次点上下两块实墨上的位置。"),
+    Field("whitePoints", "白槽要通的两点", "points", None,
+          hint="点“在图上点两点”，依次点左右白槽上的位置。"),
+    structured("arena", "能动的灰边范围", None,
+               "点“在图上圈灰边”后，在图上拖出椭圆圈；只有圈内灰格可改。", kind="points"),
+    integer_field("inkDetour", "墨桥最多能绕多长 px（比原线多绕）", 0, 4000, 12),
+    integer_field("whiteDetour", "白槽最多能绕多长 px（比原线多绕）", 0, 4000, 12),
+    numeric("inkWidth", "出片复核用墨桥最小宽 px", 0.25, 200, 2, 0.25),
+    numeric("whiteWidth", "出片复核用白槽最小宽 px", 0.25, 200, 2, 0.25),
+    numeric("inkCut", "已定实墨门槛（覆盖率）", 0.3, 0.99, 0.8, 0.01,
+            hint="高于此值算不可动的实墨；中间灰阶才算可动灰边。"),
+    numeric("whiteCut", "已定白底门槛（覆盖率）", 0.01, 0.7, 0.18, 0.01,
+            hint="低于此值算不可动的白底。"),
+    integer_field("snap", "端点吸附半径 px", 0, 40, 4),
+    hidden_alias("inkPair"), hidden_alias("bridgePoints"), hidden_alias("bridgePair"),
+    hidden_alias("pairA"), hidden_alias("pointsA"),
+    hidden_alias("whitePair"), hidden_alias("channelPoints"), hidden_alias("channelPair"),
+    hidden_alias("pairB"), hidden_alias("pointsB"),
+    hidden_alias("pairs"), hidden_alias("endpoints"),
+    hidden_alias("circle"), hidden_alias("region"), hidden_alias("repairArea"),
+    hidden_alias("grayArea"), hidden_alias("editableArea"), hidden_alias("scope"),
+    hidden_alias("inkMaxDetour", "int"), hidden_alias("maxInkDetour", "int"),
+    hidden_alias("bridgeDetour", "int"), hidden_alias("inkExtra", "int"), hidden_alias("detourA", "int"),
+    hidden_alias("whiteMaxDetour", "int"), hidden_alias("maxWhiteDetour", "int"),
+    hidden_alias("channelDetour", "int"), hidden_alias("whiteExtra", "int"), hidden_alias("detourB", "int"),
+    hidden_alias("minBridgeWidth", "num"), hidden_alias("bridgeMinWidth", "num"),
+    hidden_alias("minChannelWidth", "num"), hidden_alias("channelMinWidth", "num"),
+    hidden_alias("inkMin", "num"), hidden_alias("whiteMin", "num"), hidden_alias("slotWidth", "num"),
+)
+
+
 MATERIAL_SOURCE = {
     "dark": "暗为有墨", "light": "亮为有墨", "alpha": "用透明度", "chroma": "任一颜色分量暗",
 }
@@ -166,12 +209,17 @@ TOOLS_LIST = [
         numeric("neutral", "中性色范围", 0.01, 1, 0.45), numeric("floor", "亮部保留", 0, 0.95, 0.12),
         numeric("withdrawal", "彩墨减量", 0, 1, 0.65), numeric("strength", "黑版强度", 0.1, 3, 1),
     )),
-    Tool("retouch", "plates", "网版清边", "清除孤立墨点、补小孔，或按修版针的宽度开闭边缘。", 1, 1, retouch.boundary_retouch, (
+    Tool("retouch", "plates", "网版清边", "清除孤立墨点、补小孔，或按修版针的宽度开闭边缘；也可以点两对端点、圈灰边，一次修出墨桥与白槽两条同时能通的四向线路。", 1, 1, retouch.boundary_retouch, (
         FROM_IMAGE, CHANNEL, THRESHOLD,
-        option("mode", "清边方法", {"specks": "清颗粒", "pinholes": "补孔", "opening": "清细突出", "closing": "补窄缺口"}, "specks"),
+        option("mode", "清边方法", {"specks": "清颗粒", "pinholes": "补孔", "opening": "清细突出", "closing": "补窄缺口", "dual": "双线保通：墨桥+白槽同时修"}, "specks"),
         option("kernel", "修版针", {"disk": "圆针", "diamond": "斜方针", "square": "方针"}, "disk"),
         integer_field("size", "斑点像素上限", 1, 8000, 30), integer_field("radius", "针半径 px", 1, 15, 2),
         switch("diagonal", "对角相连算同一斑点"), numeric("soft", "补点柔度", 0, 30, 0, 0.25),
+        *DUAL_ROUTE_FIELDS,
+    )),
+    Tool("route-repair", "plates", "清边双线保通", "点两对要连的地方、圈能动的灰边，分别给墨桥和白槽最多多绕的像素，修出两条不共格、四向同时能通的线，并可直接带入出片前细线检查。", 1, 1, routes.dual_route_repair, (
+        FROM_IMAGE, CHANNEL,
+        *DUAL_ROUTE_FIELDS,
     )),
     Tool("combine", "plates", "合并底片", "按所选运算合成两张成套墨版，显示哪些地方改了墨量。", 2, 2, retouch.combine_masks, (
         FROM_IMAGE, FIT, option("mode", "合版", {"subtract": "前版扣后版", "union": "任一着色", "intersection": "两版共同", "xor": "不同处", "multiply": "两版相乘"}, "subtract"),
@@ -255,8 +303,23 @@ TOOLS_LIST = [
         numeric("finalWidth", "拼接总宽 mm", 5, 2500, 350, 0.5), numeric("overlap", "相邻纸重叠 mm", 0, 900, 8, 0.1),
         numeric("dpi", "分张 DPI", 36, 300, 75, 1), switch("transparent", "输出透明底"),
     )),
-    Tool("film-preflight", "output", "出片前细线检查", "从整叠印版筛出缺少足够宽实地的细弱位置。", 1, 6, inventory.film_limits, (
+    Tool("film-preflight", "output", "出片前细线检查", "从整叠印版筛出缺少足够宽实地的细弱位置；填入墨桥、白槽端点和本次出片最小宽后，进一步判断够宽的四向通路是否仍连得住。", 1, 6, inventory.film_limits, (
         FROM_IMAGE, THRESHOLD, structured("lineWidths", "过细、实地的宽度 px", [1, 2.5]),
+        numeric("inkMinWidth", "墨桥最小宽 px", 0.25, 200, 2, 0.25,
+                hint="本次出片要求的墨桥宽度；端点用下面的墨桥两点。"),
+        numeric("whiteMinWidth", "白槽最小宽 px", 0.25, 200, 2, 0.25,
+                hint="本次出片要求的白槽（留白通道）宽度。"),
+        Field("inkPoints", "墨桥要复核的两点", "points", None, hint="由双线修版“带入”时自动填好，也可自行在图上点两点。"),
+        Field("whitePoints", "白槽要复核的两点", "points", None),
+        integer_field("snap", "端点吸附半径 px", 0, 40, 4),
+        hidden_alias("inkWidth", "num"), hidden_alias("bridgeWidth", "num"), hidden_alias("minInkWidth", "num"),
+        hidden_alias("whiteWidth", "num"), hidden_alias("channelWidth", "num"), hidden_alias("minWhiteWidth", "num"),
+        hidden_alias("bridgeMinWidth", "num"), hidden_alias("minBridgeWidth", "num"), hidden_alias("inkMin", "num"),
+        hidden_alias("channelMinWidth", "num"), hidden_alias("minChannelWidth", "num"),
+        hidden_alias("slotWidth", "num"), hidden_alias("whiteMin", "num"),
+        hidden_alias("inkPair"), hidden_alias("bridgePoints"),
+        hidden_alias("whitePair"), hidden_alias("channelPoints"),
+        hidden_alias("pairs"), hidden_alias("endpoints"),
     )),
     Tool("film-export", "output", "黑白出片", "校对片向、正负和片角标，交付有 DPI 的一位深胶片 PNG。", 1, 6, film.export_films, (
         FROM_IMAGE, THRESHOLD, DPI, numeric("frame", "边框 mm", 0, 40, 4, 0.1),
@@ -347,3 +410,7 @@ TOOLS_LIST.append(
     ))
 )
 TOOLS = {tool.key: tool for tool in TOOLS_LIST}
+# 不改 UI 列表的操作键别名，兼容不同命名习惯直接调 API。
+for _alias in ("dual-route", "dual-routes", "route", "bridge-routes", "ink-bridge",
+               "edge-routes", "clear-routes", "crossing", "bridge-channel", "two-lines"):
+    TOOLS.setdefault(_alias, TOOLS["route-repair"])

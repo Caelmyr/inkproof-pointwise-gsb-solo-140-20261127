@@ -155,31 +155,109 @@ def film_limits(job):
     small, big = vector(widths, "细线和实地宽", 2, 0.25, 100)
     if big < small:
         raise PressError("实地区参考直径须大于细线界限。")
+
+    from . import routes
+    ink_pair_value, white_pair_value = routes.resolve_pairs(settings)
+    has_pairs = ink_pair_value is not None or white_pair_value is not None
+    ink_min_width = number(routes.first_setting(settings, routes.INK_WIDTH_ALIASES, 2.0),
+                            "墨桥最小宽 px", 0.25, 400)
+    white_min_width = number(routes.first_setting(settings, routes.WHITE_WIDTH_ALIASES, 2.0),
+                             "白槽最小宽 px", 0.25, 400)
+    pair_snap = int(settings.get("snap", 4))
+
     height, width = job.first.rgba.shape[:2]
     permitted = allowed_mask((height, width), job.project["zones"])
     combined = []
     rows = []
     previews = []
-    for i, image in enumerate(job.inputs, 1):
-        rest = normalize_shape(image.rgba, width, height, "equal")
+    pair_panels = []
+    pair_rows = []
+    pair_warnings = []
+    first_checks = []
+    for i, image_input in enumerate(job.inputs, 1):
+        rest = normalize_shape(image_input.rgba, width, height, "equal")
         sampled = plate_from_raster(rest, kind)
-        mask = (sampled >= threshold) & permitted
+        raw_mask = sampled >= threshold
+        mask = raw_mask & permitted
+        # 白槽只认“不透明的白底”，版外透明处不能算作可通的白槽。
+        from .raster import alpha_unit
+        opaque = alpha_unit(rest) >= 0.5
         fine = edge_risk(mask, small / 2, big / 2)
         combined.append(fine)
         affected = int(fine.sum())
         rows.append({
-            "版序": i, "墨版": image.label, "过细像素": affected,
+            "版序": i, "墨版": image_input.label, "过细像素": affected,
             "通用实地像素": int(mask.sum()), "过细区数": len(component_bounds(fine, limit=120)),
         })
-        image = tint_coverage(sampled, job.inks[(i - 1) % len(job.inks)].unit_rgb, job.paper.unit_rgb)
-        previews.append(("", composite_preview(image, [(fine, (221, 86, 57), 0.8)])))
+        tinted = tint_coverage(sampled, job.inks[(i - 1) % len(job.inks)].unit_rgb, job.paper.unit_rgb)
+        previews.append(("", composite_preview(tinted, [(fine, (221, 86, 57), 0.8)])))
+
+        if has_pairs:
+            white_material = (~raw_mask) & permitted & opaque
+            checks = []
+            if ink_pair_value is not None:
+                check = routes.analyze_width_pair(
+                    mask, ink_pair_value, ink_min_width, snap=pair_snap, label=f"第{i}版墨桥")
+                check["net"] = "ink"
+                checks.append((check, (31, 95, 214)))
+            if white_pair_value is not None:
+                check = routes.analyze_width_pair(
+                    white_material, white_pair_value, white_min_width, snap=pair_snap, label=f"第{i}版白槽")
+                check["net"] = "white"
+                checks.append((check, (224, 138, 24)))
+            if i == 1:
+                first_checks = [check for check, _ in checks]
+            overlay = routes.render_width_overlay(tinted, checks)
+            pair_panels.append((f"第 {i} 版", overlay))
+            for check, _ in checks:
+                failed = not check["widthConnected"]
+                if failed and check.get("bottleneck"):
+                    block_xy = f"x={check['bottleneck'][0]},y={check['bottleneck'][1]}"
+                elif failed and check.get("breakPoint"):
+                    block_xy = f"x={check['breakPoint'][0]},y={check['breakPoint'][1]}"
+                else:
+                    block_xy = ""
+                pair_rows.append({
+                    "版序": i,
+                    "线路": check["label"],
+                    "结论": check["verdict"],
+                    "灰图四向相连": "是" if check["rawConnected"] else "否",
+                    "够最小宽连通": "是" if check["widthConnected"] else "否",
+                    "要求最小宽px": check["minWidth"],
+                    "临界折算宽px": check.get("criticalWidth"),
+                    "实测最窄断面px": check.get("bottleneckWidth"),
+                    "卡断位置": block_xy,
+                })
+                if not check["widthConnected"]:
+                    pair_warnings.append(f"第{i}版 {check['label']}：{check['reason']}")
+
     any_fine = np.logical_or.reduce(combined)
-    result = [
-        photo("films", "细端校样合集", tile_panels(previews, columns=min(3, len(previews))), "primary"),
+    all_rows = rows + pair_rows
+    outputs = [
+        photo("films", "细端校样合集", tile_panels(previews, columns=min(3, len(previews))),
+              "detail" if has_pairs and pair_panels else "primary"),
         plate("limit", "任一印版的过细区", any_fine),
-        csv_output("preflight", "各版细端检查", rows),
+        csv_output("preflight", "各版细端与通路检查", all_rows),
     ]
-    return Result({
+    summary = {
         "墨版数": len(job.inputs), "建议复核像素": int(any_fine.sum()),
         "至少一处风险的版": sum(bool(entry.any()) for entry in combined),
-    }, result, rows)
+    }
+    if has_pairs:
+        pair_image = tile_panels(pair_panels, columns=min(2, len(pair_panels)))
+        outputs.insert(0, photo("pair-routes", "墨桥白槽最小宽通路复核", pair_image, "primary"))
+        outputs.append(json_output("pair-check", "端点通路复核数据", [
+            {k: v for k, v in check.items() if k != "widestPath"} for check in first_checks
+        ]))
+        for check in first_checks:
+            short_name = "墨桥" if "墨桥" in check["label"] else "白槽"
+            summary[f"{short_name}端点通路"] = check["verdict"]
+        blocked = [c for c in first_checks if not c["widthConnected"]]
+        if blocked:
+            summary["放行结论"] = "不予放行：" + "；".join(
+                f"{('墨桥' if '墨桥' in c['label'] else '白槽')}{c['verdict']}" for c in blocked)
+        elif len(first_checks) == 2:
+            summary["放行结论"] = "两对端点都有够宽的四向通路，可放行。"
+        else:
+            summary["放行结论"] = "所给端点都有够宽的四向通路，可放行。"
+    return Result(summary, outputs, all_rows, pair_warnings)

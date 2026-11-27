@@ -393,9 +393,72 @@ function renderOutputs() {
     button("留样备注", "small-button", () => showNote(run)),
     button("复作留样", "small-button", () => showRepeat(run)),
   );
+  if (isDualRun(run)) {
+    actions.append(button("带入出片前细线检查", "small-button carry-preflight", () => tryAction(() => carryToPreflight(run))));
+  }
   if (run.note) actions.append(node("span", run.note));
   content.push(actions);
   dom.runDetails.replaceChildren(...content);
+}
+
+function isDualRun(run) {
+  return run.operation === "route-repair" || (run.operation === "retouch" && run.settings?.mode === "dual");
+}
+
+function setFieldValue(name, value) {
+  const input = dom.toolFields.querySelector(`[name="${name}"]`);
+  if (!input || value === undefined || value === null) return;
+  if (input.type === "checkbox") input.checked = Boolean(value);
+  else if (input.dataset.kind === "json" || input.dataset.kind === "points") input.value = JSON.stringify(value);
+  else input.value = value;
+}
+
+async function submitCurrentTool() {
+  const settings = settingsFromForm();
+  if (state.tool.key === "retouch" && settings.inkPoints && settings.whitePoints && settings.arena) {
+    settings.mode = "dual";
+  }
+  const order = state.project;
+  state.busy = true;
+  updateRunButton();
+  try {
+    const reply = await api(projectPath("/run/" + state.tool.key), {
+      method: "POST", json: {version: order.version, inputs: state.inputIds, settings},
+    });
+    if (state.project?.id === order.id) {
+      await loadProject(order.id, {keep: true});
+      showRun(reply.run);
+      if (window.innerWidth < 825) dom.viewTitle.scrollIntoView({block: "center"});
+    }
+    return reply.run;
+  } finally {
+    state.busy = false;
+    updateRunButton();
+  }
+}
+
+async function carryToPreflight(run) {
+  const output = run.outputs.find((item) => item.key === "corrected")
+    || run.outputs.find((item) => item.role === "plate" && item.mime.startsWith("image/"));
+  if (!output) {
+    announce("这次留样没有可带入的修版墨版。", true);
+    return;
+  }
+  const adopted = await api(output.href + "/adopt", {method: "POST", json: {title: "双线修版·细线复核"}});
+  const owner = state.project.id;
+  await loadProject(owner, {keep: true});
+  setCategory("output", "film-preflight");
+  state.inputIds = [adopted.asset.id];
+  renderInputSelection();
+  const sourceSettings = run.settings || {};
+  const inkPoints = sourceSettings.inkPoints ?? sourceSettings.inkPair ?? sourceSettings.bridgePoints;
+  const whitePoints = sourceSettings.whitePoints ?? sourceSettings.whitePair ?? sourceSettings.channelPoints;
+  setFieldValue("inkPoints", inkPoints);
+  setFieldValue("whitePoints", whitePoints);
+  setFieldValue("inkMinWidth", sourceSettings.inkWidth ?? sourceSettings.inkMinWidth ?? 2);
+  setFieldValue("whiteMinWidth", sourceSettings.whiteWidth ?? sourceSettings.whiteMinWidth ?? 2);
+  announce("已带入修版与两对端点，按墨桥、白槽最小宽重新判断通路。");
+  await submitCurrentTool();
 }
 
 function resultTable(records) {
@@ -442,8 +505,11 @@ function selectTool(value) {
   dom.toolIntro.textContent = state.tool.description;
   state.inputIds = state.inputIds.slice(0, state.tool.maxInputs);
   if (!state.inputIds.length && state.tool.maxInputs && currentAsset()) state.inputIds.push(state.sourceId);
-  if (state.recorder?.type === "points") stopCapture();
-  dom.toolFields.replaceChildren(...state.tool.fields.map(toolField));
+  if (state.recorder?.type === "points" || state.recorder?.type === "pair" || state.recorder?.type === "circle") stopCapture();
+  dom.toolFields.replaceChildren(...state.tool.fields.filter((spec) => !spec.hidden).map(toolField));
+  const mode = dom.toolFields.querySelector("[name=mode]");
+  if (mode) mode.addEventListener("change", syncDualVisibility);
+  syncDualVisibility();
   renderInputSelection();
   renderLibrary();
 }
@@ -458,6 +524,14 @@ function numberControl(value, spec = {}) {
   return field;
 }
 
+const PAIR_FIELD_ROLE = {inkPoints: "ink", whitePoints: "white"};
+const DUAL_FIELD_ORDER = [
+  "inkPoints", "whitePoints", "arena", "inkDetour", "whiteDetour",
+  "inkWidth", "whiteWidth", "inkCut", "whiteCut", "snap",
+];
+const DUAL_FIELD_NAMES = new Set(DUAL_FIELD_ORDER);
+const ROUTE_COLORS = {ink: "#1f5fd6", white: "#e08a1e", arena: "#9a5c12"};
+
 function toolField(spec) {
   const container = node("label", null, "field");
   const title = node("span", spec.label);
@@ -471,7 +545,7 @@ function toolField(spec) {
     input = node("textarea");
     input.rows = 2;
     input.spellcheck = false;
-    if (spec.default !== null) input.value = JSON.stringify(spec.default);
+    if (spec.default !== null && spec.default !== undefined) input.value = JSON.stringify(spec.default);
     container.classList.add("wide");
   } else if (spec.kind === "bool") {
     input = node("input");
@@ -490,12 +564,89 @@ function toolField(spec) {
   input.name = spec.name;
   if (spec.kind === "bool") container.append(input, title);
   else container.append(title, input);
-  if (spec.kind === "points") {
+  if (spec.kind === "points" && PAIR_FIELD_ROLE[spec.name]) {
+    appendPairPicker(container, input, PAIR_FIELD_ROLE[spec.name]);
+  } else if (spec.kind === "points" && spec.name === "arena") {
+    appendCirclePicker(container, input);
+  } else if (spec.kind === "points") {
     const pick = button("在原稿上取点", "small-button field-pick", () => startPoints(input));
     container.append(pick);
   }
+  if (DUAL_FIELD_NAMES.has(spec.name)) container.classList.add("dual-field");
   if (spec.hint) container.append(node("small", spec.hint));
   return container;
+}
+
+function appendPairPicker(container, input, role) {
+  const label = role === "ink" ? "点墨桥两端" : "点白槽两端";
+  const pick = button(label, "small-button field-pick pair-pick", () => {
+    activateDualMode();
+    startPair(input, role, pick, label);
+  });
+  pick.dataset.pairRole = role;
+  container.append(pick);
+}
+
+function appendCirclePicker(container, input) {
+  const pick = button("圈能动的灰边", "small-button field-pick circle-pick", () => {
+    activateDualMode();
+    startCircle(input, pick, "圈能动的灰边");
+  });
+  container.append(pick);
+}
+
+function activateDualMode() {
+  const mode = dom.toolFields.querySelector("[name=mode]");
+  if (mode && mode.value !== "dual") {
+    mode.value = "dual";
+    mode.dispatchEvent(new Event("change", {bubbles: true}));
+  }
+}
+
+function dualModeActive() {
+  if (state.tool?.key === "route-repair") return true;
+  if (state.tool?.key === "retouch") {
+    // 双线控件常驻可见；选了 dual 或已填齐三要素都算双线态。
+    if (dom.toolFields.querySelector("[name=mode]")?.value === "dual") return true;
+    return Boolean(readFieldJSON("inkPoints") && readFieldJSON("whitePoints") && readFieldJSON("arena"));
+  }
+  return false;
+}
+
+function syncDualVisibility() {
+  const relevant = state.tool?.key === "route-repair" || state.tool?.key === "retouch";
+  dom.workForm.classList.toggle("dual-mode", Boolean(relevant));
+  if (!relevant) {
+    dom.toolFields.querySelector(".dual-rules")?.remove();
+    dom.toolFields.querySelector(".dual-heading")?.remove();
+    return;
+  }
+  let heading = dom.toolFields.querySelector(".dual-heading");
+  if (!heading) heading = node("div", "清边双线：点两对要连的地方（墨桥一对、白槽一对），再圈能动的灰边", "dual-heading");
+  let notice = dom.toolFields.querySelector(".dual-rules");
+  if (!notice) {
+    notice = node("p", "分别填墨桥、白槽最多能绕多长（相对原线多绕的 px）。只认上下左右四向，斜角碰着不算通；圈外、已定的实墨白底与版外透明处别动，只会把圈内灰格判给墨桥或白槽。", "dual-rules");
+  }
+  if (state.tool.key === "retouch") {
+    // 把双线控件上移到清边方法之下，避免长表单里取不到画布。
+    const modeRow = dom.toolFields.querySelector("[name=mode]")?.closest(".field");
+    if (modeRow) {
+      let anchor = modeRow;
+      const place = (element) => { anchor.after(element); anchor = element; };
+      place(heading);
+      place(notice);
+      for (const name of DUAL_FIELD_ORDER) {
+        const row = dom.toolFields.querySelector(`[name="${name}"]`)?.closest(".field");
+        if (row) place(row);
+      }
+      return;
+    }
+  }
+  const anchor = dom.toolFields.querySelector('[name="inkPoints"]')?.closest(".field");
+  if (anchor) {
+    anchor.before(heading);
+    anchor.before(notice);
+  }
 }
 
 function settingsFromForm() {
@@ -526,25 +677,9 @@ function updateRunButton() {
 async function generate(event) {
   event.preventDefault();
   if (!state.project || state.busy || dom.runTool.disabled) return;
-  const order = state.project;
   await tryAction(async () => {
-    const settings = settingsFromForm();
-    state.busy = true;
-    updateRunButton();
-    try {
-      const reply = await api(projectPath("/run/" + state.tool.key), {
-        method: "POST", json: {version: order.version, inputs: state.inputIds, settings},
-      });
-      if (state.project?.id === order.id) {
-        await loadProject(order.id, {keep: true});
-        showRun(reply.run);
-        if (window.innerWidth < 825) dom.viewTitle.scrollIntoView({block: "center"});
-        announce("校样已生成，已保存到留样。");
-      }
-    } finally {
-      state.busy = false;
-      updateRunButton();
-    }
+    await submitCurrentTool();
+    announce("校样已生成，已保存到留样。");
   });
 }
 
@@ -615,6 +750,17 @@ function drawGuides() {
   if (recorder?.start && recorder?.end) {
     drawZone(context, {kind: "rect", role: "sample", points: [recorder.start, recorder.end]}, [width, height]);
   }
+  if (recorder?.start && recorder?.end) {
+    if (recorder.type === "circle") {
+      drawEllipseBox(context, [recorder.start, recorder.end], [width, height], ROUTE_COLORS.arena);
+    } else {
+      drawZone(context, {kind: "rect", role: "sample", points: [recorder.start, recorder.end]}, [width, height]);
+    }
+  }
+  if (recorder?.type === "pair" && recorder.points.length) {
+    drawPairMarkers(context, recorder.points, [width, height], ROUTE_COLORS[recorder.role],
+      recorder.role === "ink" ? "I" : "W");
+  }
   if (recorder?.type === "points" && recorder.points.length) {
     const points = recorder.points.map(([x, y]) => [x * width, y * height]);
     context.beginPath();
@@ -632,18 +778,130 @@ function drawGuides() {
       context.stroke();
     }
   }
+  drawConfiguredOverlays(context, width, height);
+}
+
+function drawEllipseBox(context, points, dimensions, color) {
+  const [width, height] = dimensions;
+  const a = [points[0][0] * width, points[0][1] * height];
+  const b = [points[1][0] * width, points[1][1] * height];
+  context.strokeStyle = color;
+  context.fillStyle = color + "22";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.ellipse((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(a[0] - b[0]) / 2, Math.abs(a[1] - b[1]) / 2, 0, 0, Math.PI * 2);
+  context.fill();
+  context.stroke();
+}
+
+function drawPairMarkers(context, normPoints, dimensions, color, tag) {
+  const [width, height] = dimensions;
+  const points = normPoints.map(([x, y]) => [x * width, y * height]);
+  if (points.length === 2) {
+    context.beginPath();
+    context.setLineDash([6, 5]);
+    context.strokeStyle = color;
+    context.lineWidth = 2;
+    context.moveTo(...points[0]);
+    context.lineTo(...points[1]);
+    context.stroke();
+    context.setLineDash([]);
+  }
+  points.forEach(([x, y], index) => {
+    context.beginPath();
+    context.fillStyle = "#fdf6e9";
+    context.arc(x, y, 11, 0, Math.PI * 2);
+    context.fill();
+    context.lineWidth = 2.5;
+    context.strokeStyle = color;
+    context.stroke();
+    context.fillStyle = color;
+    context.font = "bold 11px sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(tag + (index + 1), x, y + 0.5);
+    context.textAlign = "start";
+    context.textBaseline = "alphabetic";
+  });
+}
+
+function readFieldJSON(name) {
+  const input = dom.toolFields.querySelector(`[name="${name}"]`);
+  if (!input || !input.value.trim()) return null;
+  try {
+    return JSON.parse(input.value);
+  } catch {
+    return null;
+  }
+}
+
+function drawConfiguredOverlays(context, width, height) {
+  if (!state.tool || !["retouch", "route-repair", "film-preflight"].includes(state.tool.key)) return;
+  if (state.tool.key === "retouch" && !dualModeActive()) return;
+  const arena = readFieldJSON("arena");
+  if (Array.isArray(arena) && arena.length === 2 && Array.isArray(arena[0])) {
+    drawEllipseBox(context, arena, [width, height], ROUTE_COLORS.arena);
+  }
+  const ink = readFieldJSON("inkPoints");
+  if (Array.isArray(ink) && ink.length === 2) drawPairMarkers(context, ink, [width, height], ROUTE_COLORS.ink, "I");
+  const white = readFieldJSON("whitePoints");
+  if (Array.isArray(white) && white.length === 2) drawPairMarkers(context, white, [width, height], ROUTE_COLORS.white, "W");
 }
 
 function stopCapture() {
   const recorder = state.recorder;
   if (!recorder) return;
   state.recorder = null;
-  if (recorder.type === "points" && recorder.control.isConnected) {
+  if (recorder.pickButton?.isConnected && recorder.idleLabel) {
+    recorder.pickButton.textContent = recorder.idleLabel;
+  } else if (recorder.type === "points" && recorder.control?.isConnected) {
     const pick = recorder.control.parentElement.querySelector("button");
-    pick.textContent = "在原稿上取点";
+    if (pick) pick.textContent = "在原稿上取点";
   }
   renderCanvas();
   renderLibrary();
+}
+
+function beginCanvasCapture(recorder, emptyMessage) {
+  if (state.inputIds[0]) state.sourceId = state.inputIds[0];
+  if (!currentAsset()) {
+    announce("先选原稿，再在图上标定。", true);
+    return false;
+  }
+  if (state.recorder) stopCapture();
+  state.view = "source";
+  state.recorder = recorder;
+  renderCanvas();
+  dom.viewport.scrollIntoView({block: "nearest", behavior: "instant"});
+  announce(emptyMessage);
+  return true;
+}
+
+function startPair(input, role, pickButton, idleLabel) {
+  if (state.recorder?.control === input) {
+    stopCapture();
+    return;
+  }
+  const title = role === "ink" ? "墨桥" : "白槽";
+  if (!beginCanvasCapture(
+    {type: "pair", role, control: input, points: [], pickButton, idleLabel},
+    `在原稿上依次点出${title}要连的两个位置。`,
+  )) return;
+  input.value = "";
+  pickButton.textContent = `请点${title}第 1 点`;
+}
+
+function startCircle(input, pickButton, idleLabel) {
+  if (state.recorder?.control === input) {
+    stopCapture();
+    return;
+  }
+  if (!beginCanvasCapture(
+    {type: "circle", control: input, start: null, end: null, pickButton, idleLabel},
+    "在原稿上拖出椭圆圈，只把能动的灰边框进去。",
+  )) return;
+  input.value = "";
+  pickButton.textContent = "在图上拖圈…";
 }
 
 function startPoints(input) {
@@ -669,10 +927,23 @@ dom.guideOverlay.addEventListener("pointerdown", (event) => {
   const point = canvasPoint(event);
   if (!recorder || !point) return;
   event.preventDefault();
-  if (recorder.type === "zone") {
+  if (recorder.type === "zone" || recorder.type === "circle") {
     recorder.start = point;
     recorder.end = point;
     dom.guideOverlay.setPointerCapture(event.pointerId);
+  } else if (recorder.type === "pair") {
+    if (recorder.points.length >= 2) return;
+    recorder.points.push(point);
+    recorder.control.value = JSON.stringify(recorder.points);
+    const title = recorder.role === "ink" ? "墨桥" : "白槽";
+    if (recorder.points.length === 1) {
+      if (recorder.pickButton) recorder.pickButton.textContent = `请点${title}第 2 点`;
+      announce(`已取${title}第 1 点，再点另一端。`);
+    } else {
+      announce(`${title}两端已取好。`);
+      stopCapture();
+      return;
+    }
   } else {
     const limit = ["corners"].includes(recorder.control.name) ? 4 : 32;
     if (recorder.points.length === limit) {
@@ -685,15 +956,29 @@ dom.guideOverlay.addEventListener("pointerdown", (event) => {
   drawGuides();
 });
 dom.guideOverlay.addEventListener("pointermove", (event) => {
-  if (state.recorder?.type !== "zone" || !state.recorder.start) return;
-  state.recorder.end = canvasPoint(event);
+  const recorder = state.recorder;
+  if ((recorder?.type !== "zone" && recorder?.type !== "circle") || !recorder.start) return;
+  recorder.end = canvasPoint(event);
   drawGuides();
 });
 dom.guideOverlay.addEventListener("pointerup", (event) => {
-  if (state.recorder?.type !== "zone" || !state.recorder.start) return;
+  const recorder = state.recorder;
+  if (recorder?.type !== "zone" && recorder?.type !== "circle" || !recorder.start) return;
   const end = canvasPoint(event);
-  const start = state.recorder.start;
+  const start = recorder.start;
   if (dom.guideOverlay.hasPointerCapture(event.pointerId)) dom.guideOverlay.releasePointerCapture(event.pointerId);
+  if (recorder.type === "circle") {
+    const control = recorder.control;
+    stopCapture();
+    if (!end || Math.abs(start[0] - end[0]) < 0.006 || Math.abs(start[1] - end[1]) < 0.006) {
+      announce("画出更清楚的一圈，把能动的灰边框进去。", true);
+      return;
+    }
+    control.value = JSON.stringify([start, end]);
+    announce("灰边范围已圈好。");
+    drawGuides();
+    return;
+  }
   stopCapture();
   if (!end || Math.abs(start[0] - end[0]) < 0.005 || Math.abs(start[1] - end[1]) < 0.005) {
     announce("画出更清楚的一块区域。", true);

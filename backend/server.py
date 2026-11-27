@@ -70,7 +70,13 @@ def run_tool(store, operation, order, values, data_dir):
     version = values.get("version")
     if version is not None and (isinstance(version, bool) or version != order["version"]):
         raise PressError("当前工单设置已变化。重新打开后试样。", 409)
-    settings = tool.parse(values.get("settings", {}))
+    raw_settings = values.get("settings", {})
+    if operation == "retouch" and isinstance(raw_settings, dict):
+        dual_modes = {"routes", "route", "bridge", "crossing", "dual-route", "dual",
+                      "bridge-channel", "ink-white", "connect", "two-lines", "reroute", "lines"}
+        if raw_settings.get("mode") in dual_modes:
+            raw_settings = {**raw_settings, "mode": "dual"}
+    settings = tool.parse(raw_settings)
     assets = [store.get_asset(asset_id, project_id=order["id"]) for asset_id in input_ids]
     total = sum(asset.width * asset.height for asset in assets)
     if total > MAX_ACTIVE_PIXELS:

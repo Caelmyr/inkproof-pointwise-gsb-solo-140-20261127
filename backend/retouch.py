@@ -77,7 +77,16 @@ def annotate_changes(coverage, added, removed, ink, paper):
 def boundary_retouch(job):
     settings = job.settings
     kind = choose(settings.get("inkFrom", "dark"), PLATE_KINDS, "墨层取样")
-    operation = choose(settings.get("mode", "specks"), {"specks", "pinholes", "opening", "closing"}, "清边方法")
+    raw_mode = settings.get("mode", "specks")
+    dual_modes = {"dual", "routes", "route", "bridge", "crossing", "dual-route",
+                  "bridge-channel", "ink-white", "connect", "two-lines", "reroute", "lines"}
+    if raw_mode in dual_modes:
+        operation = "dual"
+    else:
+        operation = choose(raw_mode, {"specks", "pinholes", "opening", "closing", "dual"}, "清边方法")
+    if operation == "dual":
+        from .routes import dual_route_repair
+        return dual_route_repair(job)
     shape = choose(settings.get("kernel", "disk"), {"disk", "diamond", "square"}, "修版针形状")
     size = integer(settings.get("size", 30), "斑点像素上限", 1, 8000)
     radius = integer(settings.get("radius", 2), "针半径 px", 1, 15)
@@ -204,3 +213,10 @@ def combine_masks(job):
         photo("delta", "墨层变化", delta_heatmap(changed, 1, allowed)),
         csv_output("mask-summary", "各层墨量", rows),
     ], rows)
+
+
+# 双线保通能力的模块级别名，便于直接调用。
+from .routes import dual_route_repair  # noqa: E402
+
+route_repair = dual_route_repair
+dual_route = dual_route_repair
