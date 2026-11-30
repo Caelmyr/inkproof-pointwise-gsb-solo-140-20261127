@@ -275,6 +275,13 @@ h1, h2, h3, p { margin: 0; }
 .metrics dt { color: var(--soft); font-size: 11px; }
 .metrics dd { font-weight: 800; margin: 2px 0 0; overflow-wrap: anywhere; }
 .result-warning { color: #7f402f; margin-top: 4px; font-size: 12px; }
+.mix-sheet { border: 1px solid var(--fine); border-radius: 4px; background: var(--paper); padding: 8px 10px 10px; margin-top: 10px; }
+.mix-sheet h3 { font-size: 13px; margin-block-end: 4px; }
+.mix-state { display: inline-block; margin: 2px 0 4px; padding: 2px 9px; border-radius: 3px; font-weight: 800; background: var(--faint); color: var(--soft); }
+.mix-state.accepted { background: #dcead8; color: #2f5b33; }
+.mix-state.review { background: #f3e2c8; color: #7c4d12; }
+.mix-sheet .archive-actions { margin-top: 8px; }
+.mix-sheet .input-choice { width: auto; flex: 1; }
 .table-scroll { overflow: auto; }
 .result-details table { border-collapse: collapse; width: 100%; font-size: 11px; margin: 10px 0; }
 .result-details th, .result-details td { text-align: start; padding: 4px 6px; border-bottom: 1px solid var(--faint); min-width: 58px; }

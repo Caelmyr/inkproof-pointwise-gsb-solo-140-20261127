@@ -7,6 +7,7 @@ from flask import Flask, jsonify, request, send_file, send_from_directory
 from werkzeug.exceptions import HTTPException
 
 from .catalog import CATEGORIES, TOOLS, TOOLS_LIST
+from .camera import confirm_sheet
 from .handover import TOTAL_ARCHIVE_LIMIT, handover_export, import_order, write_summary
 from .repeat import repeat_request
 from .models import Job, MAX_UPLOAD_BYTES, NamedRaster, PressError, distinct_ids, flag, mapping, trimmed
@@ -216,6 +217,12 @@ def create_app(data_dir=None, *, seed=True):
     def note_result(run_id):
         data = read_payload()
         run = store.note_run(valid_object_id(run_id), note=data.get("note"), pinned=data.get("pinned"))
+        return jsonify(run=run)
+
+    @app.post("/api/runs/<run_id>/mix-confirm")
+    def confirm_mix_sheet(run_id):
+        data = read_payload()
+        run = confirm_sheet(store, valid_object_id(run_id), data.get("assetId"))
         return jsonify(run=run)
 
     @app.post("/api/runs/<run_id>/repeat")

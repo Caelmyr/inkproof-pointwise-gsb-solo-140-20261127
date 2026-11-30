@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 import json
 
-from . import chromatic, comparison_sheet, diagnostics, drift, film_tests, reproduction
+from . import camera, chromatic, comparison_sheet, diagnostics, drift, film_tests, reproduction
 from . import calibrate, compare, film, impose, inventory, press, register, retouch, screen, separation, tone, trap
 from .models import PressError, flag, integer, mapping, number, trimmed
 
@@ -128,6 +128,15 @@ TOOLS_LIST = [
     Tool("swatches", "art", "从图取样色", "按工作区从稿件中提取可参考的一组原色。", 1, 1, separation.sampler, (
         integer_field("count", "色样数", 2, 12, 5), numeric("alpha", "最低不透明度", 0, 1, 0.3),
         option("variant", "取色方式", {"representative": "代表色", "frequent": "高频原色"}, "representative"),
+    )),
+    Tool("camera-mix", "art", "相机混色设定单", "沿用高频原色表为黑白巡检相机签发三路格数，使升温全程所选墨色两两保持灰码间距。", 1, 1, camera.mix_sheet, (
+        integer_field("count", "高频色表色样数", 2, 12, 8), numeric("alpha", "最低不透明度", 0, 1, 0.3),
+        structured("inks", "选用色表编号（从 1 起）", [1, 2, 3], hint="对应「从图取样色」高频原色表的行序，至少 2 个。"),
+        integer_field("verify", "核机色块编号", 1, 12, 1, hint="须是已选用的色表编号之一。"),
+        structured("cold", "冷端三路倍率 [红, 绿, 蓝]", [1.0, 1.0, 1.0]),
+        structured("warm", "暖端三路倍率 [红, 绿, 蓝]", [0.9, 1.0, 1.12]),
+        numeric("gap", "全程最小灰码差", 0, 255, 8, 0.5, hint="升温全程任意两种选用墨色须保持的灰码间距。"),
+        numeric("tolerance", "验收容差（灰码）", 0, 255, 6, 0.5, hint="回件灰码与正中档预计值允许的最大绝对差。"),
     )),
     Tool("paper-cleanup", "art", "去除扫描纸底", "靠近纸色的响应变透明，可用保护区保住浅色笔迹。", 1, 1, retouch.paper_cleanup, (
         option("key", "背底取样", {"paper": "工单纸色", "corners": "四角中值", "custom": "指定色值"}, "corners"),

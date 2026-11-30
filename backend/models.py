@@ -156,6 +156,7 @@ class Result:
     outputs: list[Output]
     table: list[dict] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    sheet: dict | None = None
 
     def validate(self):
         keys = set()

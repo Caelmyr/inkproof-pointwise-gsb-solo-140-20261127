@@ -68,6 +68,15 @@ CREATE TABLE IF NOT EXISTS outputs (
     position INTEGER NOT NULL,
     UNIQUE(run_id, key)
 );
+CREATE TABLE IF NOT EXISTS mix_sheets (
+    run_id TEXT PRIMARY KEY REFERENCES runs(id),
+    sheet TEXT NOT NULL,
+    state TEXT NOT NULL,
+    asset_id TEXT,
+    measured REAL,
+    difference REAL,
+    confirmed_at TEXT
+);
 CREATE INDEX IF NOT EXISTS assets_project on assets(project_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS runs_project on runs(project_id, created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS one_demo on projects(demo) WHERE demo = 1;
@@ -346,6 +355,11 @@ class PressStore:
                 "INSERT INTO outputs VALUES (?,?,?,?,?,?,?,?,?,?)",
                 saved_outputs,
             )
+            if result.sheet is not None:
+                conn.execute(
+                    "INSERT INTO mix_sheets (run_id, sheet, state) VALUES (?,?,?)",
+                    (stored_id, encode(result.sheet), "pending" if result.sheet.get("feasible") else "none"),
+                )
             conn.execute("UPDATE projects SET updated_at=? WHERE id=?", (utc(), project["id"]))
         return self.get_run(stored_id)
 
@@ -363,8 +377,8 @@ class PressStore:
             "file": f"{row['key']}.{row['suffix']}",
         }
 
-    def _run(self, row, outputs):
-        return {
+    def _run(self, row, outputs, sheet=None):
+        record = {
             "id": row["id"],
             "projectId": row["project_id"],
             "operation": row["operation"],
@@ -379,6 +393,16 @@ class PressStore:
             "pinned": bool(row["pinned"]),
             "outputs": [self._output(output) for output in outputs],
         }
+        if sheet is not None:
+            record["mixSheet"] = {
+                **json.loads(sheet["sheet"]),
+                "state": sheet["state"],
+                "assetId": sheet["asset_id"],
+                "measured": sheet["measured"],
+                "difference": sheet["difference"],
+                "confirmedAt": sheet["confirmed_at"],
+            }
+        return record
 
     @staticmethod
     def _get_run(conn, run_id):
@@ -391,7 +415,8 @@ class PressStore:
         with self.connection() as conn:
             row = self._get_run(conn, run_id)
             outputs = conn.execute("SELECT * FROM outputs WHERE run_id=? ORDER BY position", (run_id,))
-            return self._run(row, outputs)
+            sheet = conn.execute("SELECT * FROM mix_sheets WHERE run_id=?", (run_id,)).fetchone()
+            return self._run(row, outputs, sheet)
 
     def runs(self, project_id):
         query = """
@@ -423,6 +448,21 @@ class PressStore:
                 raise PressError("置顶须为开关。")
             pinned = row["pinned"] if pinned is None else int(pinned)
             conn.execute("UPDATE runs SET note=?, pinned=? WHERE id=?", (note, pinned, run_id))
+        return self.get_run(run_id)
+
+    def record_mix_verdict(self, run_id, asset_id, measured, difference, state, label):
+        with self.connection(write=True) as conn:
+            row = conn.execute("SELECT run_id FROM mix_sheets WHERE run_id=?", (run_id,)).fetchone()
+            if row is None:
+                raise PressError("这张留样没有混色设定单。", 404)
+            conn.execute(
+                "UPDATE mix_sheets SET state=?, asset_id=?, measured=?, difference=?, confirmed_at=? WHERE run_id=?",
+                (state, asset_id, measured, difference, utc(), run_id),
+            )
+            run_row = self._get_run(conn, run_id)
+            summary = json.loads(run_row["summary"])
+            summary["状态"] = label
+            conn.execute("UPDATE runs SET summary=? WHERE id=?", (encode(summary), run_id))
         return self.get_run(run_id)
 
     def get_output(self, run_id, key):

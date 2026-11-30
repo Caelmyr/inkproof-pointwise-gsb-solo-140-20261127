@@ -385,6 +385,7 @@ function renderOutputs() {
   const content = [title, metrics];
   content.push(...run.warnings.map((warning) => node("p", warning, "result-warning")));
   if (run.table.length) content.push(resultTable(run.table));
+  if (run.mixSheet) content.push(mixSheetPanel(run));
   const actions = node("div", null, "archive-actions");
   actions.append(
     button(run.pinned ? "取消置顶" : "置顶留样", "small-button", () => tryAction(async () => {
@@ -416,6 +417,59 @@ function resultTable(records) {
   scroll.append(table);
   if (records.length > 24) scroll.append(node("small", `提供前 24 行预览，共 ${records.length} 行。`));
   return scroll;
+}
+
+function grayText(value) {
+  return value === null || value === undefined ? "—" : String(Math.round(value * 100) / 100);
+}
+
+function mixSheetPanel(run) {
+  const sheet = run.mixSheet;
+  const states = {pending: "待回件", review: "留待核", accepted: "已验收", none: "无合格档"};
+  const box = node("section", null, "mix-sheet");
+  box.append(node("h3", "混色设定单 · 核机回件"));
+  if (!sheet.feasible) {
+    box.append(node("p", "本单无合格档，未签发三路格数，不能验收。", "result-warning"));
+    return box;
+  }
+  box.append(node("span", "状态：" + (states[sheet.state] || sheet.state), "mix-state " + sheet.state));
+  const facts = [["正中档预计灰码", sheet.midExpected], ["验收容差", sheet.tolerance]];
+  if (sheet.measured !== null && sheet.measured !== undefined) {
+    facts.push(["实读灰码", sheet.measured], ["差值", sheet.difference]);
+  }
+  const metrics = node("dl", null, "metrics");
+  for (const [key, value] of facts) {
+    const cell = node("div");
+    cell.append(node("dt", key), node("dd", grayText(value)));
+    metrics.append(cell);
+  }
+  box.append(metrics);
+  if (sheet.confirmedAt) box.append(node("small", "读数时间 " + new Date(sheet.confirmedAt).toLocaleString("zh-CN")));
+  const row = node("div", null, "archive-actions");
+  const picker = node("select", null, "input-choice");
+  picker.setAttribute("aria-label", "选择实际回件图");
+  picker.append(option("", "选择实际回件图"));
+  for (const asset of state.project.assets) picker.append(option(asset.id, asset.title));
+  if (sheet.assetId && state.project.assets.some((asset) => asset.id === sheet.assetId)) picker.value = sheet.assetId;
+  const confirm = button("确认本单", "small-button", () => tryAction(async () => {
+    if (!picker.value) {
+      announce("先选择实际回件图。", true);
+      return;
+    }
+    const reply = await api("/api/runs/" + run.id + "/mix-confirm", {method: "POST", json: {assetId: picker.value}});
+    if (state.run?.id === run.id) {
+      state.run = reply.run;
+      renderOutputs();
+    }
+    const verdict = reply.run.mixSheet;
+    const text = `实读 ${verdict.measured}，差值 ${verdict.difference >= 0 ? "+" : ""}${grayText(verdict.difference)}`;
+    if (verdict.state === "accepted") announce(text + "，在容差内，本单已验收。");
+    else announce(text + "，超差留待核。", true);
+  }));
+  row.append(picker, confirm);
+  box.append(row);
+  if (sheet.state === "review") box.append(node("p", "实读与正中档预计超差，留待核。重拍核机小片后可再次确认。", "result-warning"));
+  return box;
 }
 
 function categoryButtons() {
