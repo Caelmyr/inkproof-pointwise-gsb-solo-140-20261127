@@ -1,0 +1,230 @@
+{
+  "canvas": [
+    740,
+    560
+  ],
+  "black_counts": {
+    "window": 146330,
+    "window-revision": 146333,
+    "plate-blue": 73454,
+    "plate-coral": 71309,
+    "density": 96240,
+    "paper": 0,
+    "glyph_01": 146330,
+    "glyph_02": 146333,
+    "edge_01": 73454,
+    "edge_02": 71309,
+    "master_union4": 205170,
+    "master_solid": 414400
+  },
+  "all5_master_union4": {
+    "feasible": false,
+    "joint_patterns": 12
+  },
+  "all5_master_solid": {
+    "feasible": false,
+    "joint_patterns": 12
+  },
+  "best_subsets": [
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "master_union4",
+        "glyph_01",
+        "glyph_02"
+      ],
+      "assignments": 24
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "master_union4",
+        "glyph_02",
+        "glyph_01"
+      ],
+      "assignments": 24
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "master_union4",
+        "edge_01",
+        "edge_02"
+      ],
+      "assignments": 24
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "master_union4",
+        "edge_02",
+        "edge_01"
+      ],
+      "assignments": 24
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_01",
+        "master_union4",
+        "glyph_02"
+      ],
+      "assignments": 24
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_01",
+        "glyph_02",
+        "master_union4"
+      ],
+      "assignments": 24
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_01",
+        "glyph_02",
+        "edge_01"
+      ],
+      "assignments": 6
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_01",
+        "glyph_02",
+        "edge_02"
+      ],
+      "assignments": 6
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_01",
+        "edge_01",
+        "glyph_02"
+      ],
+      "assignments": 6
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_01",
+        "edge_01",
+        "edge_02"
+      ],
+      "assignments": 6
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_01",
+        "edge_02",
+        "glyph_02"
+      ],
+      "assignments": 6
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_01",
+        "edge_02",
+        "edge_01"
+      ],
+      "assignments": 6
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_02",
+        "master_union4",
+        "glyph_01"
+      ],
+      "assignments": 24
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_02",
+        "glyph_01",
+        "master_union4"
+      ],
+      "assignments": 24
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_02",
+        "glyph_01",
+        "edge_01"
+      ],
+      "assignments": 6
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_02",
+        "glyph_01",
+        "edge_02"
+      ],
+      "assignments": 6
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_02",
+        "edge_01",
+        "glyph_01"
+      ],
+      "assignments": 6
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_02",
+        "edge_01",
+        "edge_02"
+      ],
+      "assignments": 6
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_02",
+        "edge_02",
+        "glyph_01"
+      ],
+      "assignments": 6
+    },
+    {
+      "complete_pairs": 1,
+      "keys": 3,
+      "names": [
+        "glyph_02",
+        "edge_02",
+        "edge_01"
+      ],
+      "assignments": 6
+    }
+  ]
+}

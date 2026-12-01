@@ -1,0 +1,50 @@
+{
+  "pipeline": "backend.film.draw_film / export_films（印层台现有黑白出片）",
+  "parameters": {
+    "dpi": 300,
+    "polarity": "positive",
+    "threshold": 0.5,
+    "frame": 0,
+    "frameStyle": "marks",
+    "orientation": "right",
+    "inkFrom": "dark"
+  },
+  "grid": {
+    "width": 740,
+    "height": 560,
+    "allOriginalsSameGrid": true
+  },
+  "originals": [
+    {
+      "file": "demo/window.png",
+      "sha256": "e96c33e30094ed542f695e7f94cf08a753c638ad4fa639ba0dee203c69073895",
+      "bytes": 7142
+    },
+    {
+      "file": "demo/window-revision.png",
+      "sha256": "82c94713d84b5a8590cd555686067c3c8c33d12ea93391c55bbe7d622924933c",
+      "bytes": 7275
+    },
+    {
+      "file": "demo/plate-blue.png",
+      "sha256": "ca2fce6703c2f90930ad0965d422d875295d8cd756842b103acf3ef3dbc7fa50",
+      "bytes": 4187
+    },
+    {
+      "file": "demo/plate-coral.png",
+      "sha256": "4fa360c028b9dbe400859b3f709e435ca327f93320da808d3fde08eaf715144e",
+      "bytes": 2662
+    },
+    {
+      "file": "demo/density.png",
+      "sha256": "61c9d510f921f7991764f15c17d91ba6f0ada29701c700bc61b268bd39c5fb2a",
+      "bytes": 3952
+    },
+    {
+      "file": "demo/paper.png",
+      "sha256": "409cd8ff304b9566fdccba7cc3978a02ded2ce9f09b7263ff1eb0211158ba779",
+      "bytes": 59951
+    }
+  ],
+  "masterConstruction": "master = 四份签样一位片黑集的逐点并集（纯并集，无新增/删除像素）"
+}

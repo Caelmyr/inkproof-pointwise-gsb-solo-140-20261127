@@ -1,0 +1,28 @@
+{
+  "projectId": "0696fdf7382347c99d90c001996baa4b",
+  "demoProjectId": "bedeb376aa4a415a8580a0ecb88a434a",
+  "filmRunId": "dba07699c3ff44d79ba58df19047ae6b",
+  "signoffRunId": "27f56607636c4b8ab4915bdde05bf40f",
+  "assetIds": {
+    "window.png": "93088596165541f1983c243041bdc663",
+    "window-revision.png": "8c686f601bf24c08b7995bf9944844d8",
+    "plate-blue.png": "c9d324ddf9004ace9c9288e7a0eb497a",
+    "plate-coral.png": "03188d9cb9564ab083cdd8dfbf099030",
+    "density.png": "8fd54260a08e4298b503c6cde016109d",
+    "paper.png": "cd60074fbf3a4cb2bfbe32a07295bfdf"
+  },
+  "canonicalSha256": {
+    "master": "f1ca279f26d0295deb05b0e6faa24387861aac1f345ec115b2b582aa32abd378",
+    "glyph-check-01": "be69a73b304995e624df40d5451b7bafca7f940799870ab516a6cb04828fb367",
+    "glyph-check-02": "3af2b82ce9576f70ce66090517990285f58d1a9f95b184d38796a1e21aec2c5d",
+    "edge-register-01": "0694f22f502f4ce44fa10316a6bab46c8d4423d68511504d7ef6e7ecfa8ce4f0",
+    "edge-register-02": "a870f903b7f3f44933589f6e115fadee08214d051a88b4afa9263feb1741ac55"
+  },
+  "maskBlackCounts": {
+    "glyph-check-01": 146330,
+    "glyph-check-02": 146333,
+    "edge-register-01": 73454,
+    "edge-register-02": 71309,
+    "master": 205170
+  }
+}

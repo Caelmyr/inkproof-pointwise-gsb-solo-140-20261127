@@ -1,0 +1,3387 @@
+{
+  "packageZip": "/workspace/deliverables/followup/inkproof-film-slots-order-glyph-check.zip",
+  "zipSha256": "6f8568cc29605134881a2f03af39b132077c57a4798b8dc76c6546a30655ff6d",
+  "auditedAt": "2026-12-01T20:39:09.341+00:00",
+  "checks": {
+    "zipMembersSafe": {
+      "ok": true,
+      "members": [
+        "PACKAGE-README.md",
+        "order.json",
+        "references/edge-register-01.png",
+        "references/edge-register-02.png",
+        "references/glyph-check-01.png",
+        "references/glyph-check-02.png",
+        "references/master.png",
+        "signoff-table.json",
+        "slots/slot-1.png",
+        "slots/slot-2.png",
+        "slots/slot-3.png",
+        "sources-manifest.json"
+      ],
+      "bad": []
+    },
+    "contract": {
+      "formatOk": true,
+      "canvas": [
+        740,
+        560
+      ],
+      "slotCount": 3,
+      "slotOrderOk": true,
+      "sha256AllMatch": true,
+      "slotModes": [
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    "canonicalProvenance": {
+      "slot1->master": {
+        "canonical": "/workspace/inkjob/canonical/master.png",
+        "byteIdentical": true
+      },
+      "slot2->glyph-check-01": {
+        "canonical": "/workspace/inkjob/canonical/glyph-check-01.png",
+        "byteIdentical": true
+      },
+      "slot3->glyph-check-02": {
+        "canonical": "/workspace/inkjob/canonical/glyph-check-02.png",
+        "byteIdentical": true
+      },
+      "ref:master": {
+        "maskIdenticalToCanonical": true
+      },
+      "ref:glyph-check-01": {
+        "maskIdenticalToCanonical": true
+      },
+      "ref:glyph-check-02": {
+        "maskIdenticalToCanonical": true
+      },
+      "ref:edge-register-01": {
+        "maskIdenticalToCanonical": true
+      },
+      "ref:edge-register-02": {
+        "maskIdenticalToCanonical": true
+      }
+    },
+    "originalTraceability": {
+      "glyph-check-01": {
+        "source": "demo/window.png",
+        "pointwiseEqual": true,
+        "sourceSha256": "e96c33e30094ed542f695e7f94cf08a753c638ad4fa639ba0dee203c69073895"
+      },
+      "glyph-check-02": {
+        "source": "demo/window-revision.png",
+        "pointwiseEqual": true,
+        "sourceSha256": "82c94713d84b5a8590cd555686067c3c8c33d12ea93391c55bbe7d622924933c"
+      },
+      "edge-register-01": {
+        "source": "demo/plate-blue.png",
+        "pointwiseEqual": true,
+        "sourceSha256": "ca2fce6703c2f90930ad0965d422d875295d8cd756842b103acf3ef3dbc7fa50"
+      },
+      "edge-register-02": {
+        "source": "demo/plate-coral.png",
+        "pointwiseEqual": true,
+        "sourceSha256": "4fa360c028b9dbe400859b3f709e435ca327f93320da808d3fde08eaf715144e"
+      },
+      "master": {
+        "construction": "union of four signed one-bit films",
+        "pointwiseEqual": true
+      }
+    }
+  },
+  "exposureProgram": {
+    "format": "inkproof-film-slots/1",
+    "canvas": {
+      "width": 740,
+      "height": 560
+    },
+    "slots": [
+      {
+        "slot": 1,
+        "path": "slots/slot-1.png",
+        "sha256": "f1ca279f26d0295deb05b0e6faa24387861aac1f345ec115b2b582aa32abd378"
+      },
+      {
+        "slot": 2,
+        "path": "slots/slot-2.png",
+        "sha256": "be69a73b304995e624df40d5451b7bafca7f940799870ab516a6cb04828fb367"
+      },
+      {
+        "slot": 3,
+        "path": "slots/slot-3.png",
+        "sha256": "3af2b82ce9576f70ce66090517990285f58d1a9f95b184d38796a1e21aec2c5d"
+      }
+    ],
+    "referenceNames": [
+      "master",
+      "glyph-check-01",
+      "glyph-check-02"
+    ],
+    "commands": {
+      "master": [
+        1,
+        0,
+        0
+      ],
+      "glyph-check-01": [
+        0,
+        1,
+        0
+      ],
+      "glyph-check-02": [
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  "references": {
+    "master": {
+      "path": "references/master.png",
+      "sha256": "f1ca279f26d0295deb05b0e6faa24387861aac1f345ec115b2b582aa32abd378",
+      "blackPixels": 205170,
+      "label": "全墨母片 master（本件黑墨总版＝四份已签核样黑处之并）"
+    },
+    "glyph-check-01": {
+      "path": "references/glyph-check-01.png",
+      "sha256": "be69a73b304995e624df40d5451b7bafca7f940799870ab516a6cb04828fb367",
+      "blackPixels": 146330,
+      "label": "字样复校·第一签（山窗原稿，页脚 INK PROOF / 01）"
+    },
+    "glyph-check-02": {
+      "path": "references/glyph-check-02.png",
+      "sha256": "3af2b82ce9576f70ce66090517990285f58d1a9f95b184d38796a1e21aec2c5d",
+      "blackPixels": 146333,
+      "label": "字样复校·第二签（山窗修订稿，页脚 INK PROOF / 02，日轮右移23px）"
+    }
+  },
+  "allPackagedReferences": {
+    "master": 205170,
+    "glyph-check-01": 146330,
+    "glyph-check-02": 146333,
+    "edge-register-01": 73454,
+    "edge-register-02": 71309
+  },
+  "simulation": {
+    "powerOnBlank": true,
+    "soloFromPowerOn": {
+      "master": {
+        "state": [
+          1,
+          0,
+          0
+        ],
+        "extra": 0,
+        "missing": 0,
+        "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-solo-master.png"
+      },
+      "glyph-check-01": {
+        "state": [
+          0,
+          1,
+          0
+        ],
+        "extra": 0,
+        "missing": 0,
+        "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-solo-glyph-check-01.png"
+      },
+      "glyph-check-02": {
+        "state": [
+          0,
+          0,
+          1
+        ],
+        "extra": 0,
+        "missing": 0,
+        "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-solo-glyph-check-02.png"
+      }
+    },
+    "orderedTransitions": [
+      {
+        "from": "master",
+        "to": "glyph-check-01",
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        },
+        "final": {
+          "depth": 2,
+          "key": "glyph-check-01",
+          "state": [
+            0,
+            1,
+            0
+          ],
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "from": "master",
+        "to": "glyph-check-02",
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        },
+        "final": {
+          "depth": 2,
+          "key": "glyph-check-02",
+          "state": [
+            0,
+            0,
+            1
+          ],
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "from": "glyph-check-01",
+        "to": "master",
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        },
+        "final": {
+          "depth": 2,
+          "key": "master",
+          "state": [
+            1,
+            0,
+            0
+          ],
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "from": "glyph-check-01",
+        "to": "glyph-check-02",
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        },
+        "final": {
+          "depth": 2,
+          "key": "glyph-check-02",
+          "state": [
+            0,
+            0,
+            1
+          ],
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "from": "glyph-check-02",
+        "to": "master",
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        },
+        "final": {
+          "depth": 2,
+          "key": "master",
+          "state": [
+            1,
+            0,
+            0
+          ],
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "from": "glyph-check-02",
+        "to": "glyph-check-01",
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        },
+        "final": {
+          "depth": 2,
+          "key": "glyph-check-01",
+          "state": [
+            0,
+            1,
+            0
+          ],
+          "extra": 0,
+          "missing": 0
+        }
+      }
+    ],
+    "exhaustiveSequences": {
+      "count": 120,
+      "allOk": true,
+      "worst": {
+        "extra": 0,
+        "missing": 0
+      },
+      "failures": []
+    },
+    "randomWalks": [
+      {
+        "seed": 14019,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14020,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14021,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14022,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14023,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14024,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14025,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14026,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14027,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14028,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14029,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14030,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14031,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14032,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14033,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14034,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14035,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14036,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14037,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      },
+      {
+        "seed": 14038,
+        "ok": true,
+        "worst": {
+          "extra": 0,
+          "missing": 0
+        }
+      }
+    ],
+    "alternating120": {
+      "ok": true,
+      "worst": {
+        "extra": 0,
+        "missing": 0
+      }
+    },
+    "shippedTablePointwiseExactUnderAllSwitching": true
+  },
+  "carryoverProbeNaiveNullTable": {
+    "naiveCommands": {
+      "master": [
+        1,
+        null,
+        null
+      ],
+      "glyph-check-01": [
+        null,
+        1,
+        null
+      ],
+      "glyph-check-02": [
+        null,
+        null,
+        1
+      ]
+    },
+    "scenarios": [
+      {
+        "sequence": [
+          "master",
+          "glyph-check-01"
+        ],
+        "steps": [
+          {
+            "key": "master",
+            "state": [
+              1,
+              0,
+              0
+            ],
+            "extraPixels": 0,
+            "missingPixels": 0,
+            "extraComponents": 0,
+            "missingComponents": 0,
+            "extraRegionsTop": [],
+            "missingRegionsTop": [],
+            "contributingOpenSlots": [],
+            "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-carryover-pair01-master.png"
+          },
+          {
+            "key": "glyph-check-01",
+            "state": [
+              1,
+              1,
+              0
+            ],
+            "extraPixels": 58840,
+            "missingPixels": 0,
+            "extraComponents": 51,
+            "missingComponents": 0,
+            "extraRegionsTop": [
+              {
+                "pixels": 21478,
+                "bboxXYXY": [
+                  119,
+                  146,
+                  325,
+                  334
+                ],
+                "samplePointsXY": [
+                  [
+                    226,
+                    146
+                  ],
+                  [
+                    227,
+                    146
+                  ],
+                  [
+                    228,
+                    146
+                  ],
+                  [
+                    229,
+                    146
+                  ],
+                  [
+                    230,
+                    146
+                  ],
+                  [
+                    231,
+                    146
+                  ]
+                ]
+              },
+              {
+                "pixels": 14219,
+                "bboxXYXY": [
+                  95,
+                  125,
+                  368,
+                  359
+                ],
+                "samplePointsXY": [
+                  [
+                    95,
+                    125
+                  ],
+                  [
+                    96,
+                    125
+                  ],
+                  [
+                    97,
+                    125
+                  ],
+                  [
+                    98,
+                    125
+                  ],
+                  [
+                    99,
+                    125
+                  ],
+                  [
+                    100,
+                    125
+                  ]
+                ]
+              },
+              {
+                "pixels": 11285,
+                "bboxXYXY": [
+                  325,
+                  125,
+                  483,
+                  280
+                ],
+                "samplePointsXY": [
+                  [
+                    376,
+                    125
+                  ],
+                  [
+                    377,
+                    125
+                  ],
+                  [
+                    378,
+                    125
+                  ],
+                  [
+                    379,
+                    125
+                  ],
+                  [
+                    380,
+                    125
+                  ],
+                  [
+                    381,
+                    125
+                  ]
+                ]
+              },
+              {
+                "pixels": 7087,
+                "bboxXYXY": [
+                  571,
+                  73,
+                  666,
+                  313
+                ],
+                "samplePointsXY": [
+                  [
+                    575,
+                    73
+                  ],
+                  [
+                    576,
+                    73
+                  ],
+                  [
+                    577,
+                    73
+                  ],
+                  [
+                    578,
+                    73
+                  ],
+                  [
+                    579,
+                    73
+                  ],
+                  [
+                    580,
+                    73
+                  ]
+                ]
+              },
+              {
+                "pixels": 1560,
+                "bboxXYXY": [
+                  482,
+                  186,
+                  499,
+                  294
+                ],
+                "samplePointsXY": [
+                  [
+                    483,
+                    186
+                  ],
+                  [
+                    483,
+                    187
+                  ],
+                  [
+                    483,
+                    188
+                  ],
+                  [
+                    484,
+                    188
+                  ],
+                  [
+                    483,
+                    189
+                  ],
+                  [
+                    484,
+                    189
+                  ]
+                ]
+              },
+              {
+                "pixels": 979,
+                "bboxXYXY": [
+                  504,
+                  218,
+                  521,
+                  284
+                ],
+                "samplePointsXY": [
+                  [
+                    505,
+                    218
+                  ],
+                  [
+                    506,
+                    218
+                  ],
+                  [
+                    505,
+                    219
+                  ],
+                  [
+                    506,
+                    219
+                  ],
+                  [
+                    507,
+                    219
+                  ],
+                  [
+                    505,
+                    220
+                  ]
+                ]
+              },
+              {
+                "pixels": 588,
+                "bboxXYXY": [
+                  526,
+                  232,
+                  543,
+                  273
+                ],
+                "samplePointsXY": [
+                  [
+                    527,
+                    232
+                  ],
+                  [
+                    528,
+                    232
+                  ],
+                  [
+                    527,
+                    233
+                  ],
+                  [
+                    528,
+                    233
+                  ],
+                  [
+                    529,
+                    233
+                  ],
+                  [
+                    530,
+                    233
+                  ]
+                ]
+              },
+              {
+                "pixels": 326,
+                "bboxXYXY": [
+                  549,
+                  238,
+                  565,
+                  261
+                ],
+                "samplePointsXY": [
+                  [
+                    549,
+                    238
+                  ],
+                  [
+                    550,
+                    238
+                  ],
+                  [
+                    551,
+                    238
+                  ],
+                  [
+                    549,
+                    239
+                  ],
+                  [
+                    550,
+                    239
+                  ],
+                  [
+                    551,
+                    239
+                  ]
+                ]
+              },
+              {
+                "pixels": 74,
+                "bboxXYXY": [
+                  561,
+                  142,
+                  634,
+                  142
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    142
+                  ],
+                  [
+                    562,
+                    142
+                  ],
+                  [
+                    563,
+                    142
+                  ],
+                  [
+                    564,
+                    142
+                  ],
+                  [
+                    565,
+                    142
+                  ],
+                  [
+                    566,
+                    142
+                  ]
+                ]
+              },
+              {
+                "pixels": 73,
+                "bboxXYXY": [
+                  561,
+                  137,
+                  633,
+                  137
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    137
+                  ],
+                  [
+                    562,
+                    137
+                  ],
+                  [
+                    563,
+                    137
+                  ],
+                  [
+                    564,
+                    137
+                  ],
+                  [
+                    565,
+                    137
+                  ],
+                  [
+                    566,
+                    137
+                  ]
+                ]
+              },
+              {
+                "pixels": 72,
+                "bboxXYXY": [
+                  561,
+                  132,
+                  632,
+                  132
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    132
+                  ],
+                  [
+                    562,
+                    132
+                  ],
+                  [
+                    563,
+                    132
+                  ],
+                  [
+                    564,
+                    132
+                  ],
+                  [
+                    565,
+                    132
+                  ],
+                  [
+                    566,
+                    132
+                  ]
+                ]
+              },
+              {
+                "pixels": 70,
+                "bboxXYXY": [
+                  561,
+                  127,
+                  630,
+                  127
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    127
+                  ],
+                  [
+                    562,
+                    127
+                  ],
+                  [
+                    563,
+                    127
+                  ],
+                  [
+                    564,
+                    127
+                  ],
+                  [
+                    565,
+                    127
+                  ],
+                  [
+                    566,
+                    127
+                  ]
+                ]
+              },
+              {
+                "pixels": 43,
+                "bboxXYXY": [
+                  593,
+                  147,
+                  635,
+                  147
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    147
+                  ],
+                  [
+                    594,
+                    147
+                  ],
+                  [
+                    595,
+                    147
+                  ],
+                  [
+                    596,
+                    147
+                  ],
+                  [
+                    597,
+                    147
+                  ],
+                  [
+                    598,
+                    147
+                  ]
+                ]
+              },
+              {
+                "pixels": 43,
+                "bboxXYXY": [
+                  593,
+                  152,
+                  635,
+                  152
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    152
+                  ],
+                  [
+                    594,
+                    152
+                  ],
+                  [
+                    595,
+                    152
+                  ],
+                  [
+                    596,
+                    152
+                  ],
+                  [
+                    597,
+                    152
+                  ],
+                  [
+                    598,
+                    152
+                  ]
+                ]
+              },
+              {
+                "pixels": 43,
+                "bboxXYXY": [
+                  593,
+                  157,
+                  635,
+                  157
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    157
+                  ],
+                  [
+                    594,
+                    157
+                  ],
+                  [
+                    595,
+                    157
+                  ],
+                  [
+                    596,
+                    157
+                  ],
+                  [
+                    597,
+                    157
+                  ],
+                  [
+                    598,
+                    157
+                  ]
+                ]
+              }
+            ],
+            "missingRegionsTop": [],
+            "contributingOpenSlots": [
+              {
+                "slot": 1,
+                "path": "slots/slot-1.png",
+                "blackPixelsOverExtra": 58840,
+                "sha256": "f1ca279f26d0295deb05b0e6faa24387861aac1f345ec115b2b582aa32abd378"
+              }
+            ],
+            "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-carryover-pair01-glyph-check-01.png"
+          }
+        ]
+      },
+      {
+        "sequence": [
+          "master",
+          "glyph-check-01",
+          "glyph-check-02"
+        ],
+        "steps": [
+          {
+            "key": "master",
+            "state": [
+              1,
+              0,
+              0
+            ],
+            "extraPixels": 0,
+            "missingPixels": 0,
+            "extraComponents": 0,
+            "missingComponents": 0,
+            "extraRegionsTop": [],
+            "missingRegionsTop": [],
+            "contributingOpenSlots": [],
+            "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-carryover-full-master.png"
+          },
+          {
+            "key": "glyph-check-01",
+            "state": [
+              1,
+              1,
+              0
+            ],
+            "extraPixels": 58840,
+            "missingPixels": 0,
+            "extraComponents": 51,
+            "missingComponents": 0,
+            "extraRegionsTop": [
+              {
+                "pixels": 21478,
+                "bboxXYXY": [
+                  119,
+                  146,
+                  325,
+                  334
+                ],
+                "samplePointsXY": [
+                  [
+                    226,
+                    146
+                  ],
+                  [
+                    227,
+                    146
+                  ],
+                  [
+                    228,
+                    146
+                  ],
+                  [
+                    229,
+                    146
+                  ],
+                  [
+                    230,
+                    146
+                  ],
+                  [
+                    231,
+                    146
+                  ]
+                ]
+              },
+              {
+                "pixels": 14219,
+                "bboxXYXY": [
+                  95,
+                  125,
+                  368,
+                  359
+                ],
+                "samplePointsXY": [
+                  [
+                    95,
+                    125
+                  ],
+                  [
+                    96,
+                    125
+                  ],
+                  [
+                    97,
+                    125
+                  ],
+                  [
+                    98,
+                    125
+                  ],
+                  [
+                    99,
+                    125
+                  ],
+                  [
+                    100,
+                    125
+                  ]
+                ]
+              },
+              {
+                "pixels": 11285,
+                "bboxXYXY": [
+                  325,
+                  125,
+                  483,
+                  280
+                ],
+                "samplePointsXY": [
+                  [
+                    376,
+                    125
+                  ],
+                  [
+                    377,
+                    125
+                  ],
+                  [
+                    378,
+                    125
+                  ],
+                  [
+                    379,
+                    125
+                  ],
+                  [
+                    380,
+                    125
+                  ],
+                  [
+                    381,
+                    125
+                  ]
+                ]
+              },
+              {
+                "pixels": 7087,
+                "bboxXYXY": [
+                  571,
+                  73,
+                  666,
+                  313
+                ],
+                "samplePointsXY": [
+                  [
+                    575,
+                    73
+                  ],
+                  [
+                    576,
+                    73
+                  ],
+                  [
+                    577,
+                    73
+                  ],
+                  [
+                    578,
+                    73
+                  ],
+                  [
+                    579,
+                    73
+                  ],
+                  [
+                    580,
+                    73
+                  ]
+                ]
+              },
+              {
+                "pixels": 1560,
+                "bboxXYXY": [
+                  482,
+                  186,
+                  499,
+                  294
+                ],
+                "samplePointsXY": [
+                  [
+                    483,
+                    186
+                  ],
+                  [
+                    483,
+                    187
+                  ],
+                  [
+                    483,
+                    188
+                  ],
+                  [
+                    484,
+                    188
+                  ],
+                  [
+                    483,
+                    189
+                  ],
+                  [
+                    484,
+                    189
+                  ]
+                ]
+              },
+              {
+                "pixels": 979,
+                "bboxXYXY": [
+                  504,
+                  218,
+                  521,
+                  284
+                ],
+                "samplePointsXY": [
+                  [
+                    505,
+                    218
+                  ],
+                  [
+                    506,
+                    218
+                  ],
+                  [
+                    505,
+                    219
+                  ],
+                  [
+                    506,
+                    219
+                  ],
+                  [
+                    507,
+                    219
+                  ],
+                  [
+                    505,
+                    220
+                  ]
+                ]
+              },
+              {
+                "pixels": 588,
+                "bboxXYXY": [
+                  526,
+                  232,
+                  543,
+                  273
+                ],
+                "samplePointsXY": [
+                  [
+                    527,
+                    232
+                  ],
+                  [
+                    528,
+                    232
+                  ],
+                  [
+                    527,
+                    233
+                  ],
+                  [
+                    528,
+                    233
+                  ],
+                  [
+                    529,
+                    233
+                  ],
+                  [
+                    530,
+                    233
+                  ]
+                ]
+              },
+              {
+                "pixels": 326,
+                "bboxXYXY": [
+                  549,
+                  238,
+                  565,
+                  261
+                ],
+                "samplePointsXY": [
+                  [
+                    549,
+                    238
+                  ],
+                  [
+                    550,
+                    238
+                  ],
+                  [
+                    551,
+                    238
+                  ],
+                  [
+                    549,
+                    239
+                  ],
+                  [
+                    550,
+                    239
+                  ],
+                  [
+                    551,
+                    239
+                  ]
+                ]
+              },
+              {
+                "pixels": 74,
+                "bboxXYXY": [
+                  561,
+                  142,
+                  634,
+                  142
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    142
+                  ],
+                  [
+                    562,
+                    142
+                  ],
+                  [
+                    563,
+                    142
+                  ],
+                  [
+                    564,
+                    142
+                  ],
+                  [
+                    565,
+                    142
+                  ],
+                  [
+                    566,
+                    142
+                  ]
+                ]
+              },
+              {
+                "pixels": 73,
+                "bboxXYXY": [
+                  561,
+                  137,
+                  633,
+                  137
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    137
+                  ],
+                  [
+                    562,
+                    137
+                  ],
+                  [
+                    563,
+                    137
+                  ],
+                  [
+                    564,
+                    137
+                  ],
+                  [
+                    565,
+                    137
+                  ],
+                  [
+                    566,
+                    137
+                  ]
+                ]
+              },
+              {
+                "pixels": 72,
+                "bboxXYXY": [
+                  561,
+                  132,
+                  632,
+                  132
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    132
+                  ],
+                  [
+                    562,
+                    132
+                  ],
+                  [
+                    563,
+                    132
+                  ],
+                  [
+                    564,
+                    132
+                  ],
+                  [
+                    565,
+                    132
+                  ],
+                  [
+                    566,
+                    132
+                  ]
+                ]
+              },
+              {
+                "pixels": 70,
+                "bboxXYXY": [
+                  561,
+                  127,
+                  630,
+                  127
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    127
+                  ],
+                  [
+                    562,
+                    127
+                  ],
+                  [
+                    563,
+                    127
+                  ],
+                  [
+                    564,
+                    127
+                  ],
+                  [
+                    565,
+                    127
+                  ],
+                  [
+                    566,
+                    127
+                  ]
+                ]
+              },
+              {
+                "pixels": 43,
+                "bboxXYXY": [
+                  593,
+                  147,
+                  635,
+                  147
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    147
+                  ],
+                  [
+                    594,
+                    147
+                  ],
+                  [
+                    595,
+                    147
+                  ],
+                  [
+                    596,
+                    147
+                  ],
+                  [
+                    597,
+                    147
+                  ],
+                  [
+                    598,
+                    147
+                  ]
+                ]
+              },
+              {
+                "pixels": 43,
+                "bboxXYXY": [
+                  593,
+                  152,
+                  635,
+                  152
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    152
+                  ],
+                  [
+                    594,
+                    152
+                  ],
+                  [
+                    595,
+                    152
+                  ],
+                  [
+                    596,
+                    152
+                  ],
+                  [
+                    597,
+                    152
+                  ],
+                  [
+                    598,
+                    152
+                  ]
+                ]
+              },
+              {
+                "pixels": 43,
+                "bboxXYXY": [
+                  593,
+                  157,
+                  635,
+                  157
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    157
+                  ],
+                  [
+                    594,
+                    157
+                  ],
+                  [
+                    595,
+                    157
+                  ],
+                  [
+                    596,
+                    157
+                  ],
+                  [
+                    597,
+                    157
+                  ],
+                  [
+                    598,
+                    157
+                  ]
+                ]
+              }
+            ],
+            "missingRegionsTop": [],
+            "contributingOpenSlots": [
+              {
+                "slot": 1,
+                "path": "slots/slot-1.png",
+                "blackPixelsOverExtra": 58840,
+                "sha256": "f1ca279f26d0295deb05b0e6faa24387861aac1f345ec115b2b582aa32abd378"
+              }
+            ],
+            "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-carryover-full-glyph-check-01.png"
+          },
+          {
+            "key": "glyph-check-02",
+            "state": [
+              1,
+              1,
+              1
+            ],
+            "extraPixels": 58837,
+            "missingPixels": 0,
+            "extraComponents": 46,
+            "missingComponents": 0,
+            "extraRegionsTop": [
+              {
+                "pixels": 21478,
+                "bboxXYXY": [
+                  119,
+                  146,
+                  325,
+                  334
+                ],
+                "samplePointsXY": [
+                  [
+                    226,
+                    146
+                  ],
+                  [
+                    227,
+                    146
+                  ],
+                  [
+                    228,
+                    146
+                  ],
+                  [
+                    229,
+                    146
+                  ],
+                  [
+                    230,
+                    146
+                  ],
+                  [
+                    231,
+                    146
+                  ]
+                ]
+              },
+              {
+                "pixels": 18546,
+                "bboxXYXY": [
+                  325,
+                  73,
+                  569,
+                  294
+                ],
+                "samplePointsXY": [
+                  [
+                    552,
+                    73
+                  ],
+                  [
+                    553,
+                    73
+                  ],
+                  [
+                    554,
+                    73
+                  ],
+                  [
+                    555,
+                    73
+                  ],
+                  [
+                    556,
+                    73
+                  ],
+                  [
+                    557,
+                    73
+                  ]
+                ]
+              },
+              {
+                "pixels": 14219,
+                "bboxXYXY": [
+                  95,
+                  125,
+                  368,
+                  359
+                ],
+                "samplePointsXY": [
+                  [
+                    95,
+                    125
+                  ],
+                  [
+                    96,
+                    125
+                  ],
+                  [
+                    97,
+                    125
+                  ],
+                  [
+                    98,
+                    125
+                  ],
+                  [
+                    99,
+                    125
+                  ],
+                  [
+                    100,
+                    125
+                  ]
+                ]
+              },
+              {
+                "pixels": 3210,
+                "bboxXYXY": [
+                  593,
+                  216,
+                  641,
+                  313
+                ],
+                "samplePointsXY": [
+                  [
+                    641,
+                    216
+                  ],
+                  [
+                    640,
+                    217
+                  ],
+                  [
+                    641,
+                    217
+                  ],
+                  [
+                    638,
+                    218
+                  ],
+                  [
+                    639,
+                    218
+                  ],
+                  [
+                    640,
+                    218
+                  ]
+                ]
+              },
+              {
+                "pixels": 313,
+                "bboxXYXY": [
+                  571,
+                  238,
+                  587,
+                  265
+                ],
+                "samplePointsXY": [
+                  [
+                    571,
+                    238
+                  ],
+                  [
+                    572,
+                    238
+                  ],
+                  [
+                    573,
+                    238
+                  ],
+                  [
+                    574,
+                    238
+                  ],
+                  [
+                    571,
+                    239
+                  ],
+                  [
+                    572,
+                    239
+                  ]
+                ]
+              },
+              {
+                "pixels": 59,
+                "bboxXYXY": [
+                  584,
+                  142,
+                  642,
+                  142
+                ],
+                "samplePointsXY": [
+                  [
+                    584,
+                    142
+                  ],
+                  [
+                    585,
+                    142
+                  ],
+                  [
+                    586,
+                    142
+                  ],
+                  [
+                    587,
+                    142
+                  ],
+                  [
+                    588,
+                    142
+                  ],
+                  [
+                    589,
+                    142
+                  ]
+                ]
+              },
+              {
+                "pixels": 58,
+                "bboxXYXY": [
+                  584,
+                  127,
+                  641,
+                  127
+                ],
+                "samplePointsXY": [
+                  [
+                    584,
+                    127
+                  ],
+                  [
+                    585,
+                    127
+                  ],
+                  [
+                    586,
+                    127
+                  ],
+                  [
+                    587,
+                    127
+                  ],
+                  [
+                    588,
+                    127
+                  ],
+                  [
+                    589,
+                    127
+                  ]
+                ]
+              },
+              {
+                "pixels": 58,
+                "bboxXYXY": [
+                  584,
+                  132,
+                  641,
+                  132
+                ],
+                "samplePointsXY": [
+                  [
+                    584,
+                    132
+                  ],
+                  [
+                    585,
+                    132
+                  ],
+                  [
+                    586,
+                    132
+                  ],
+                  [
+                    587,
+                    132
+                  ],
+                  [
+                    588,
+                    132
+                  ],
+                  [
+                    589,
+                    132
+                  ]
+                ]
+              },
+              {
+                "pixels": 58,
+                "bboxXYXY": [
+                  584,
+                  137,
+                  641,
+                  137
+                ],
+                "samplePointsXY": [
+                  [
+                    584,
+                    137
+                  ],
+                  [
+                    585,
+                    137
+                  ],
+                  [
+                    586,
+                    137
+                  ],
+                  [
+                    587,
+                    137
+                  ],
+                  [
+                    588,
+                    137
+                  ],
+                  [
+                    589,
+                    137
+                  ]
+                ]
+              },
+              {
+                "pixels": 51,
+                "bboxXYXY": [
+                  593,
+                  147,
+                  643,
+                  147
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    147
+                  ],
+                  [
+                    594,
+                    147
+                  ],
+                  [
+                    595,
+                    147
+                  ],
+                  [
+                    596,
+                    147
+                  ],
+                  [
+                    597,
+                    147
+                  ],
+                  [
+                    598,
+                    147
+                  ]
+                ]
+              },
+              {
+                "pixels": 51,
+                "bboxXYXY": [
+                  593,
+                  152,
+                  643,
+                  152
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    152
+                  ],
+                  [
+                    594,
+                    152
+                  ],
+                  [
+                    595,
+                    152
+                  ],
+                  [
+                    596,
+                    152
+                  ],
+                  [
+                    597,
+                    152
+                  ],
+                  [
+                    598,
+                    152
+                  ]
+                ]
+              },
+              {
+                "pixels": 51,
+                "bboxXYXY": [
+                  593,
+                  157,
+                  643,
+                  157
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    157
+                  ],
+                  [
+                    594,
+                    157
+                  ],
+                  [
+                    595,
+                    157
+                  ],
+                  [
+                    596,
+                    157
+                  ],
+                  [
+                    597,
+                    157
+                  ],
+                  [
+                    598,
+                    157
+                  ]
+                ]
+              },
+              {
+                "pixels": 51,
+                "bboxXYXY": [
+                  593,
+                  162,
+                  643,
+                  162
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    162
+                  ],
+                  [
+                    594,
+                    162
+                  ],
+                  [
+                    595,
+                    162
+                  ],
+                  [
+                    596,
+                    162
+                  ],
+                  [
+                    597,
+                    162
+                  ],
+                  [
+                    598,
+                    162
+                  ]
+                ]
+              },
+              {
+                "pixels": 50,
+                "bboxXYXY": [
+                  593,
+                  167,
+                  642,
+                  167
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    167
+                  ],
+                  [
+                    594,
+                    167
+                  ],
+                  [
+                    595,
+                    167
+                  ],
+                  [
+                    596,
+                    167
+                  ],
+                  [
+                    597,
+                    167
+                  ],
+                  [
+                    598,
+                    167
+                  ]
+                ]
+              },
+              {
+                "pixels": 49,
+                "bboxXYXY": [
+                  593,
+                  172,
+                  641,
+                  172
+                ],
+                "samplePointsXY": [
+                  [
+                    593,
+                    172
+                  ],
+                  [
+                    594,
+                    172
+                  ],
+                  [
+                    595,
+                    172
+                  ],
+                  [
+                    596,
+                    172
+                  ],
+                  [
+                    597,
+                    172
+                  ],
+                  [
+                    598,
+                    172
+                  ]
+                ]
+              }
+            ],
+            "missingRegionsTop": [],
+            "contributingOpenSlots": [
+              {
+                "slot": 1,
+                "path": "slots/slot-1.png",
+                "blackPixelsOverExtra": 58837,
+                "sha256": "f1ca279f26d0295deb05b0e6faa24387861aac1f345ec115b2b582aa32abd378"
+              },
+              {
+                "slot": 2,
+                "path": "slots/slot-2.png",
+                "blackPixelsOverExtra": 3988,
+                "sha256": "be69a73b304995e624df40d5451b7bafca7f940799870ab516a6cb04828fb367"
+              }
+            ],
+            "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-carryover-full-glyph-check-02.png"
+          }
+        ]
+      },
+      {
+        "sequence": [
+          "glyph-check-02",
+          "glyph-check-01"
+        ],
+        "steps": [
+          {
+            "key": "glyph-check-02",
+            "state": [
+              0,
+              0,
+              1
+            ],
+            "extraPixels": 0,
+            "missingPixels": 0,
+            "extraComponents": 0,
+            "missingComponents": 0,
+            "extraRegionsTop": [],
+            "missingRegionsTop": [],
+            "contributingOpenSlots": [],
+            "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-carryover-reversePair-glyph-check-02.png"
+          },
+          {
+            "key": "glyph-check-01",
+            "state": [
+              0,
+              1,
+              1
+            ],
+            "extraPixels": 3991,
+            "missingPixels": 0,
+            "extraComponents": 26,
+            "missingComponents": 0,
+            "extraRegionsTop": [
+              {
+                "pixels": 3500,
+                "bboxXYXY": [
+                  575,
+                  73,
+                  666,
+                  238
+                ],
+                "samplePointsXY": [
+                  [
+                    575,
+                    73
+                  ],
+                  [
+                    576,
+                    73
+                  ],
+                  [
+                    577,
+                    73
+                  ],
+                  [
+                    578,
+                    73
+                  ],
+                  [
+                    579,
+                    73
+                  ],
+                  [
+                    580,
+                    73
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  112,
+                  583,
+                  112
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    112
+                  ],
+                  [
+                    562,
+                    112
+                  ],
+                  [
+                    563,
+                    112
+                  ],
+                  [
+                    564,
+                    112
+                  ],
+                  [
+                    565,
+                    112
+                  ],
+                  [
+                    566,
+                    112
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  117,
+                  583,
+                  117
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    117
+                  ],
+                  [
+                    562,
+                    117
+                  ],
+                  [
+                    563,
+                    117
+                  ],
+                  [
+                    564,
+                    117
+                  ],
+                  [
+                    565,
+                    117
+                  ],
+                  [
+                    566,
+                    117
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  122,
+                  583,
+                  122
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    122
+                  ],
+                  [
+                    562,
+                    122
+                  ],
+                  [
+                    563,
+                    122
+                  ],
+                  [
+                    564,
+                    122
+                  ],
+                  [
+                    565,
+                    122
+                  ],
+                  [
+                    566,
+                    122
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  127,
+                  583,
+                  127
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    127
+                  ],
+                  [
+                    562,
+                    127
+                  ],
+                  [
+                    563,
+                    127
+                  ],
+                  [
+                    564,
+                    127
+                  ],
+                  [
+                    565,
+                    127
+                  ],
+                  [
+                    566,
+                    127
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  132,
+                  583,
+                  132
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    132
+                  ],
+                  [
+                    562,
+                    132
+                  ],
+                  [
+                    563,
+                    132
+                  ],
+                  [
+                    564,
+                    132
+                  ],
+                  [
+                    565,
+                    132
+                  ],
+                  [
+                    566,
+                    132
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  137,
+                  583,
+                  137
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    137
+                  ],
+                  [
+                    562,
+                    137
+                  ],
+                  [
+                    563,
+                    137
+                  ],
+                  [
+                    564,
+                    137
+                  ],
+                  [
+                    565,
+                    137
+                  ],
+                  [
+                    566,
+                    137
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  142,
+                  583,
+                  142
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    142
+                  ],
+                  [
+                    562,
+                    142
+                  ],
+                  [
+                    563,
+                    142
+                  ],
+                  [
+                    564,
+                    142
+                  ],
+                  [
+                    565,
+                    142
+                  ],
+                  [
+                    566,
+                    142
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  147,
+                  583,
+                  147
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    147
+                  ],
+                  [
+                    562,
+                    147
+                  ],
+                  [
+                    563,
+                    147
+                  ],
+                  [
+                    564,
+                    147
+                  ],
+                  [
+                    565,
+                    147
+                  ],
+                  [
+                    566,
+                    147
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  152,
+                  583,
+                  152
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    152
+                  ],
+                  [
+                    562,
+                    152
+                  ],
+                  [
+                    563,
+                    152
+                  ],
+                  [
+                    564,
+                    152
+                  ],
+                  [
+                    565,
+                    152
+                  ],
+                  [
+                    566,
+                    152
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  157,
+                  583,
+                  157
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    157
+                  ],
+                  [
+                    562,
+                    157
+                  ],
+                  [
+                    563,
+                    157
+                  ],
+                  [
+                    564,
+                    157
+                  ],
+                  [
+                    565,
+                    157
+                  ],
+                  [
+                    566,
+                    157
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  162,
+                  583,
+                  162
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    162
+                  ],
+                  [
+                    562,
+                    162
+                  ],
+                  [
+                    563,
+                    162
+                  ],
+                  [
+                    564,
+                    162
+                  ],
+                  [
+                    565,
+                    162
+                  ],
+                  [
+                    566,
+                    162
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  167,
+                  583,
+                  167
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    167
+                  ],
+                  [
+                    562,
+                    167
+                  ],
+                  [
+                    563,
+                    167
+                  ],
+                  [
+                    564,
+                    167
+                  ],
+                  [
+                    565,
+                    167
+                  ],
+                  [
+                    566,
+                    167
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  172,
+                  583,
+                  172
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    172
+                  ],
+                  [
+                    562,
+                    172
+                  ],
+                  [
+                    563,
+                    172
+                  ],
+                  [
+                    564,
+                    172
+                  ],
+                  [
+                    565,
+                    172
+                  ],
+                  [
+                    566,
+                    172
+                  ]
+                ]
+              },
+              {
+                "pixels": 23,
+                "bboxXYXY": [
+                  561,
+                  177,
+                  583,
+                  177
+                ],
+                "samplePointsXY": [
+                  [
+                    561,
+                    177
+                  ],
+                  [
+                    562,
+                    177
+                  ],
+                  [
+                    563,
+                    177
+                  ],
+                  [
+                    564,
+                    177
+                  ],
+                  [
+                    565,
+                    177
+                  ],
+                  [
+                    566,
+                    177
+                  ]
+                ]
+              }
+            ],
+            "missingRegionsTop": [],
+            "contributingOpenSlots": [
+              {
+                "slot": 3,
+                "path": "slots/slot-3.png",
+                "blackPixelsOverExtra": 3991,
+                "sha256": "3af2b82ce9576f70ce66090517990285f58d1a9f95b184d38796a1e21aec2c5d"
+              }
+            ],
+            "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-carryover-reversePair-glyph-check-01.png"
+          }
+        ]
+      },
+      {
+        "sequence": [
+          "glyph-check-01",
+          "glyph-check-02"
+        ],
+        "steps": [
+          {
+            "key": "glyph-check-01",
+            "state": [
+              0,
+              1,
+              0
+            ],
+            "extraPixels": 0,
+            "missingPixels": 0,
+            "extraComponents": 0,
+            "missingComponents": 0,
+            "extraRegionsTop": [],
+            "missingRegionsTop": [],
+            "contributingOpenSlots": [],
+            "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-carryover-pair12-glyph-check-01.png"
+          },
+          {
+            "key": "glyph-check-02",
+            "state": [
+              0,
+              1,
+              1
+            ],
+            "extraPixels": 3988,
+            "missingPixels": 0,
+            "extraComponents": 24,
+            "missingComponents": 0,
+            "extraRegionsTop": [
+              {
+                "pixels": 3808,
+                "bboxXYXY": [
+                  478,
+                  73,
+                  569,
+                  238
+                ],
+                "samplePointsXY": [
+                  [
+                    552,
+                    73
+                  ],
+                  [
+                    553,
+                    73
+                  ],
+                  [
+                    554,
+                    73
+                  ],
+                  [
+                    555,
+                    73
+                  ],
+                  [
+                    556,
+                    73
+                  ],
+                  [
+                    557,
+                    73
+                  ]
+                ]
+              },
+              {
+                "pixels": 11,
+                "bboxXYXY": [
+                  611,
+                  212,
+                  621,
+                  212
+                ],
+                "samplePointsXY": [
+                  [
+                    611,
+                    212
+                  ],
+                  [
+                    612,
+                    212
+                  ],
+                  [
+                    613,
+                    212
+                  ],
+                  [
+                    614,
+                    212
+                  ],
+                  [
+                    615,
+                    212
+                  ],
+                  [
+                    616,
+                    212
+                  ]
+                ]
+              },
+              {
+                "pixels": 10,
+                "bboxXYXY": [
+                  620,
+                  202,
+                  629,
+                  202
+                ],
+                "samplePointsXY": [
+                  [
+                    620,
+                    202
+                  ],
+                  [
+                    621,
+                    202
+                  ],
+                  [
+                    622,
+                    202
+                  ],
+                  [
+                    623,
+                    202
+                  ],
+                  [
+                    624,
+                    202
+                  ],
+                  [
+                    625,
+                    202
+                  ]
+                ]
+              },
+              {
+                "pixels": 10,
+                "bboxXYXY": [
+                  616,
+                  207,
+                  625,
+                  207
+                ],
+                "samplePointsXY": [
+                  [
+                    616,
+                    207
+                  ],
+                  [
+                    617,
+                    207
+                  ],
+                  [
+                    618,
+                    207
+                  ],
+                  [
+                    619,
+                    207
+                  ],
+                  [
+                    620,
+                    207
+                  ],
+                  [
+                    621,
+                    207
+                  ]
+                ]
+              },
+              {
+                "pixels": 9,
+                "bboxXYXY": [
+                  623,
+                  112,
+                  631,
+                  112
+                ],
+                "samplePointsXY": [
+                  [
+                    623,
+                    112
+                  ],
+                  [
+                    624,
+                    112
+                  ],
+                  [
+                    625,
+                    112
+                  ],
+                  [
+                    626,
+                    112
+                  ],
+                  [
+                    627,
+                    112
+                  ],
+                  [
+                    628,
+                    112
+                  ]
+                ]
+              },
+              {
+                "pixels": 9,
+                "bboxXYXY": [
+                  624,
+                  197,
+                  632,
+                  197
+                ],
+                "samplePointsXY": [
+                  [
+                    624,
+                    197
+                  ],
+                  [
+                    625,
+                    197
+                  ],
+                  [
+                    626,
+                    197
+                  ],
+                  [
+                    627,
+                    197
+                  ],
+                  [
+                    628,
+                    197
+                  ],
+                  [
+                    629,
+                    197
+                  ]
+                ]
+              },
+              {
+                "pixels": 8,
+                "bboxXYXY": [
+                  626,
+                  117,
+                  633,
+                  117
+                ],
+                "samplePointsXY": [
+                  [
+                    626,
+                    117
+                  ],
+                  [
+                    627,
+                    117
+                  ],
+                  [
+                    628,
+                    117
+                  ],
+                  [
+                    629,
+                    117
+                  ],
+                  [
+                    630,
+                    117
+                  ],
+                  [
+                    631,
+                    117
+                  ]
+                ]
+              },
+              {
+                "pixels": 8,
+                "bboxXYXY": [
+                  629,
+                  122,
+                  636,
+                  122
+                ],
+                "samplePointsXY": [
+                  [
+                    629,
+                    122
+                  ],
+                  [
+                    630,
+                    122
+                  ],
+                  [
+                    631,
+                    122
+                  ],
+                  [
+                    632,
+                    122
+                  ],
+                  [
+                    633,
+                    122
+                  ],
+                  [
+                    634,
+                    122
+                  ]
+                ]
+              },
+              {
+                "pixels": 8,
+                "bboxXYXY": [
+                  631,
+                  127,
+                  638,
+                  127
+                ],
+                "samplePointsXY": [
+                  [
+                    631,
+                    127
+                  ],
+                  [
+                    632,
+                    127
+                  ],
+                  [
+                    633,
+                    127
+                  ],
+                  [
+                    634,
+                    127
+                  ],
+                  [
+                    635,
+                    127
+                  ],
+                  [
+                    636,
+                    127
+                  ]
+                ]
+              },
+              {
+                "pixels": 8,
+                "bboxXYXY": [
+                  633,
+                  132,
+                  640,
+                  132
+                ],
+                "samplePointsXY": [
+                  [
+                    633,
+                    132
+                  ],
+                  [
+                    634,
+                    132
+                  ],
+                  [
+                    635,
+                    132
+                  ],
+                  [
+                    636,
+                    132
+                  ],
+                  [
+                    637,
+                    132
+                  ],
+                  [
+                    638,
+                    132
+                  ]
+                ]
+              },
+              {
+                "pixels": 8,
+                "bboxXYXY": [
+                  634,
+                  137,
+                  641,
+                  137
+                ],
+                "samplePointsXY": [
+                  [
+                    634,
+                    137
+                  ],
+                  [
+                    635,
+                    137
+                  ],
+                  [
+                    636,
+                    137
+                  ],
+                  [
+                    637,
+                    137
+                  ],
+                  [
+                    638,
+                    137
+                  ],
+                  [
+                    639,
+                    137
+                  ]
+                ]
+              },
+              {
+                "pixels": 8,
+                "bboxXYXY": [
+                  635,
+                  142,
+                  642,
+                  142
+                ],
+                "samplePointsXY": [
+                  [
+                    635,
+                    142
+                  ],
+                  [
+                    636,
+                    142
+                  ],
+                  [
+                    637,
+                    142
+                  ],
+                  [
+                    638,
+                    142
+                  ],
+                  [
+                    639,
+                    142
+                  ],
+                  [
+                    640,
+                    142
+                  ]
+                ]
+              },
+              {
+                "pixels": 8,
+                "bboxXYXY": [
+                  636,
+                  147,
+                  643,
+                  147
+                ],
+                "samplePointsXY": [
+                  [
+                    636,
+                    147
+                  ],
+                  [
+                    637,
+                    147
+                  ],
+                  [
+                    638,
+                    147
+                  ],
+                  [
+                    639,
+                    147
+                  ],
+                  [
+                    640,
+                    147
+                  ],
+                  [
+                    641,
+                    147
+                  ]
+                ]
+              },
+              {
+                "pixels": 8,
+                "bboxXYXY": [
+                  636,
+                  152,
+                  643,
+                  152
+                ],
+                "samplePointsXY": [
+                  [
+                    636,
+                    152
+                  ],
+                  [
+                    637,
+                    152
+                  ],
+                  [
+                    638,
+                    152
+                  ],
+                  [
+                    639,
+                    152
+                  ],
+                  [
+                    640,
+                    152
+                  ],
+                  [
+                    641,
+                    152
+                  ]
+                ]
+              },
+              {
+                "pixels": 8,
+                "bboxXYXY": [
+                  636,
+                  157,
+                  643,
+                  157
+                ],
+                "samplePointsXY": [
+                  [
+                    636,
+                    157
+                  ],
+                  [
+                    637,
+                    157
+                  ],
+                  [
+                    638,
+                    157
+                  ],
+                  [
+                    639,
+                    157
+                  ],
+                  [
+                    640,
+                    157
+                  ],
+                  [
+                    641,
+                    157
+                  ]
+                ]
+              }
+            ],
+            "missingRegionsTop": [],
+            "contributingOpenSlots": [
+              {
+                "slot": 2,
+                "path": "slots/slot-2.png",
+                "blackPixelsOverExtra": 3988,
+                "sha256": "be69a73b304995e624df40d5451b7bafca7f940799870ab516a6cb04828fb367"
+              }
+            ],
+            "diffImage": "/workspace/inkjob/verify-evidence/glyph/glyph-carryover-pair12-glyph-check-02.png"
+          }
+        ]
+      }
+    ]
+  },
+  "ordinaryPackageCheck": {
+    "path": "/workspace/deliverables/inkproof-work-order-留样交接.zip",
+    "zipSha256": "83dd82034d4aabb3261a73469a0478a456e003bb34be04f6205892e686e65777",
+    "type": "inkproof-work-order/1",
+    "hasExposureProgram": false,
+    "importableByWorkbench": true,
+    "verdict": "普通 inkproof-work-order/1 交接包：可导入导阅/留样，但不含 exposureProgram，不能报为本次 inkproof-film-slots/1 送机单"
+  },
+  "verdict": {
+    "contractValid": true,
+    "traceabilityOk": true,
+    "shippedTableExactAllSequences": true,
+    "sendableMachineOrder": true
+  }
+}

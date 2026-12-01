@@ -1,0 +1,71 @@
+{
+  "packageType": "inkproof-film-slots-handoff/1",
+  "workOrder": "黑墨三槽切换作业·gsb_solo_140_19",
+  "generatedAt": "2026-12-01T20:34:19.659+00:00",
+  "station": "印层台·黑墨三槽出片工位（旧机三槽同墨，并集出黑）",
+  "powerOnState": [
+    0,
+    0,
+    0
+  ],
+  "commandSemantics": {
+    "1": "设开",
+    "0": "设关",
+    "null": "沿用前值"
+  },
+  "exposureProgram": {
+    "format": "inkproof-film-slots/1",
+    "canvas": {
+      "width": 740,
+      "height": 560
+    },
+    "slots": [
+      {
+        "slot": 1,
+        "path": "slots/slot-1.png",
+        "sha256": "f1ca279f26d0295deb05b0e6faa24387861aac1f345ec115b2b582aa32abd378"
+      },
+      {
+        "slot": 2,
+        "path": "slots/slot-2.png",
+        "sha256": "be69a73b304995e624df40d5451b7bafca7f940799870ab516a6cb04828fb367"
+      },
+      {
+        "slot": 3,
+        "path": "slots/slot-3.png",
+        "sha256": "3af2b82ce9576f70ce66090517990285f58d1a9f95b184d38796a1e21aec2c5d"
+      }
+    ],
+    "referenceNames": [
+      "master",
+      "glyph-check-01",
+      "glyph-check-02"
+    ],
+    "commands": {
+      "master": [
+        1,
+        0,
+        0
+      ],
+      "glyph-check-01": [
+        0,
+        1,
+        0
+      ],
+      "glyph-check-02": [
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  "signoffTable": "signoff-table.json",
+  "sourcesManifest": "sources-manifest.json",
+  "decision": {
+    "title": "待另单·字样复校完整后道（本次不送机）",
+    "startNow": [
+      "字样复校（另单装片后可开始）"
+    ],
+    "waits": "本包为备用另单，不是本次 gsb_solo_140_19 送机单"
+  }
+}

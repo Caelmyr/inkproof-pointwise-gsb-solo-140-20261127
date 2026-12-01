@@ -1,0 +1,246 @@
+{
+  "task": "gsb_solo_140_19 黑墨三槽可切换作业",
+  "generatedAt": "2026-12-01T20:38:48.635+00:00",
+  "primaryMachineOrder": "deliverables/inkproof-film-slots-order.zip",
+  "contract": "inkproof-film-slots/1",
+  "decision": {
+    "sentJob": "套版边线复核（edge-register-01/02 + master）可直接开始",
+    "waitingJob": "字样复校（glyph-check-01/02）须另单出片；备用包 deliverables/followup/inkproof-film-slots-order-glyph-check.zip"
+  },
+  "store": {
+    "dataDir": "data",
+    "projectId": "0696fdf7382347c99d90c001996baa4b",
+    "filmRunId": "dba07699c3ff44d79ba58df19047ae6b",
+    "signoffRunId": "27f56607636c4b8ab4915bdde05bf40f",
+    "auditRunId": "a089f206a92545789ad43ea32db138d3"
+  },
+  "verification": {
+    "contractValid": true,
+    "traceabilityOk": true,
+    "shippedTableExactAllSequences": true,
+    "sendableMachineOrder": true
+  },
+  "artifacts": [
+    {
+      "path": "deliverables/followup/inkproof-film-slots-order-glyph-check.zip",
+      "bytes": 22533,
+      "sha256": "6f8568cc29605134881a2f03af39b132077c57a4798b8dc76c6546a30655ff6d"
+    },
+    {
+      "path": "deliverables/followup/verification-glyph-report.json",
+      "bytes": 78141,
+      "sha256": "38cd8320ef2862a86f57e70f6dee9c85b6f9fe5d72ef54f923415ecd2df046e5"
+    },
+    {
+      "path": "deliverables/followup/核验报告-glyph待另单.md",
+      "bytes": 8636,
+      "sha256": "c6dfcbfc6a7e2fb234eae9be9002ef295c057adbaa595412ef6d512570d95ca0"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/PACKAGE-README.md",
+      "bytes": 1329,
+      "sha256": "17970bd6d987b0b01498fe3d61d86e05e357eea584dd9698f6f99c3ff7e75294"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/order.json",
+      "bytes": 1726,
+      "sha256": "aaea748fdb111cc9874f967120c6b7e7665b4c50047c1c91e14053619da04597"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/references/edge-register-01.png",
+      "bytes": 2010,
+      "sha256": "0694f22f502f4ce44fa10316a6bab46c8d4423d68511504d7ef6e7ecfa8ce4f0"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/references/edge-register-02.png",
+      "bytes": 864,
+      "sha256": "a870f903b7f3f44933589f6e115fadee08214d051a88b4afa9263feb1741ac55"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/references/glyph-check-01.png",
+      "bytes": 2407,
+      "sha256": "be69a73b304995e624df40d5451b7bafca7f940799870ab516a6cb04828fb367"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/references/glyph-check-02.png",
+      "bytes": 2373,
+      "sha256": "3af2b82ce9576f70ce66090517990285f58d1a9f95b184d38796a1e21aec2c5d"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/references/master.png",
+      "bytes": 2112,
+      "sha256": "f1ca279f26d0295deb05b0e6faa24387861aac1f345ec115b2b582aa32abd378"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/signoff-table.json",
+      "bytes": 5460,
+      "sha256": "050f569b069785eb58592858c9d432899703420bc05e5cc4039cc156c45f68b0"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/slots/slot-1.png",
+      "bytes": 2112,
+      "sha256": "f1ca279f26d0295deb05b0e6faa24387861aac1f345ec115b2b582aa32abd378"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/slots/slot-2.png",
+      "bytes": 2010,
+      "sha256": "0694f22f502f4ce44fa10316a6bab46c8d4423d68511504d7ef6e7ecfa8ce4f0"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/slots/slot-3.png",
+      "bytes": 864,
+      "sha256": "a870f903b7f3f44933589f6e115fadee08214d051a88b4afa9263feb1741ac55"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order/sources-manifest.json",
+      "bytes": 1419,
+      "sha256": "37a133b1f8fdf76f24271eca23fa6337749a9283340d590bb54ab195c179948d"
+    },
+    {
+      "path": "deliverables/inkproof-film-slots-order.zip",
+      "bytes": 20711,
+      "sha256": "933854d45028fcad792c0d1daa534fef6e77ed503ebba067b3604ee322ed566e"
+    },
+    {
+      "path": "deliverables/inkproof-work-order-留样交接.zip",
+      "bytes": 364779,
+      "sha256": "83dd82034d4aabb3261a73469a0478a456e003bb34be04f6205892e686e65777"
+    },
+    {
+      "path": "deliverables/verification-report.json",
+      "bytes": 55888,
+      "sha256": "1f6e6c18efb9804aba3dd820a8a4cc2e54ccfac381e6bd258897cc5d4b782ed9"
+    },
+    {
+      "path": "deliverables/核验报告.md",
+      "bytes": 7848,
+      "sha256": "623919810d5785941dbfd545ae07d1585c67cbaa404fc15e7b10c281ac31c748"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-carryover-full-edge-register-01.png",
+      "bytes": 5181,
+      "sha256": "218afbd7ae373ea44e5abdf4d3da28d1b6a8d1df28b30a460e1cfcbe14444234"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-carryover-full-edge-register-02.png",
+      "bytes": 4579,
+      "sha256": "97353d5035091d4029782bbc8db89ea0042442a53123e4497242c98c235006a0"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-carryover-full-master.png",
+      "bytes": 4026,
+      "sha256": "e54743e2048ae85c0d2213b7c0d630c93f89ef83807c32c0646bf458971354ad"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-carryover-pair01-edge-register-01.png",
+      "bytes": 5181,
+      "sha256": "218afbd7ae373ea44e5abdf4d3da28d1b6a8d1df28b30a460e1cfcbe14444234"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-carryover-pair01-master.png",
+      "bytes": 4026,
+      "sha256": "e54743e2048ae85c0d2213b7c0d630c93f89ef83807c32c0646bf458971354ad"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-carryover-pair12-edge-register-01.png",
+      "bytes": 3650,
+      "sha256": "b234aa74955fb80b467ae1b171bc2d12892be1dfb1c9828e85d4a4a93b7a47b1"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-carryover-pair12-edge-register-02.png",
+      "bytes": 3896,
+      "sha256": "7c6851344ee972050e29de3e12ae3326d090c9e6b41b8e71b5dfca463f267cba"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-carryover-reversePair-edge-register-01.png",
+      "bytes": 3941,
+      "sha256": "750231ccef79906add800074619b0d54df3785872e6eac7b53ce84ba82175945"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-carryover-reversePair-edge-register-02.png",
+      "bytes": 2638,
+      "sha256": "ba8262f876e81ac308f55ffdd858d6b1339058b7c072f5ad492802e172523735"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-solo-edge-register-01.png",
+      "bytes": 3650,
+      "sha256": "b234aa74955fb80b467ae1b171bc2d12892be1dfb1c9828e85d4a4a93b7a47b1"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-solo-edge-register-02.png",
+      "bytes": 2638,
+      "sha256": "ba8262f876e81ac308f55ffdd858d6b1339058b7c072f5ad492802e172523735"
+    },
+    {
+      "path": "deliverables/核验证据/edge/edge-solo-master.png",
+      "bytes": 4026,
+      "sha256": "e54743e2048ae85c0d2213b7c0d630c93f89ef83807c32c0646bf458971354ad"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-carryover-full-glyph-check-01.png",
+      "bytes": 5551,
+      "sha256": "534e66ea22725bc883d72575e64ee362ed36a55679101c339015c21220c35cab"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-carryover-full-glyph-check-02.png",
+      "bytes": 5428,
+      "sha256": "9e9d734816a82626414dfb7b363087ad63074ec0ddef93d81992116209187f73"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-carryover-full-master.png",
+      "bytes": 4026,
+      "sha256": "e54743e2048ae85c0d2213b7c0d630c93f89ef83807c32c0646bf458971354ad"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-carryover-pair01-glyph-check-01.png",
+      "bytes": 5551,
+      "sha256": "534e66ea22725bc883d72575e64ee362ed36a55679101c339015c21220c35cab"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-carryover-pair01-master.png",
+      "bytes": 4026,
+      "sha256": "e54743e2048ae85c0d2213b7c0d630c93f89ef83807c32c0646bf458971354ad"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-carryover-pair12-glyph-check-01.png",
+      "bytes": 4128,
+      "sha256": "06bd9b9a11d842cbc0a2dd179a7ddea2136f4d860d98ab5de202c4cad2a883d2"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-carryover-pair12-glyph-check-02.png",
+      "bytes": 4418,
+      "sha256": "cd8516b501e6cf08798239fffe9fa61765f16438a8ed7775a637fafa4a2188ce"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-carryover-reversePair-glyph-check-01.png",
+      "bytes": 4443,
+      "sha256": "b289cfea0a5202b56e8e170c1db2bb9778aa42b911fce86cbfe9cd66656a0f4e"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-carryover-reversePair-glyph-check-02.png",
+      "bytes": 4139,
+      "sha256": "9323ef6548ea77dd91ee556f04392d6195b38f1173175ab81d537230176f2752"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-solo-glyph-check-01.png",
+      "bytes": 4128,
+      "sha256": "06bd9b9a11d842cbc0a2dd179a7ddea2136f4d860d98ab5de202c4cad2a883d2"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-solo-glyph-check-02.png",
+      "bytes": 4139,
+      "sha256": "9323ef6548ea77dd91ee556f04392d6195b38f1173175ab81d537230176f2752"
+    },
+    {
+      "path": "deliverables/核验证据/glyph/glyph-solo-master.png",
+      "bytes": 4026,
+      "sha256": "e54743e2048ae85c0d2213b7c0d630c93f89ef83807c32c0646bf458971354ad"
+    },
+    {
+      "path": "deliverables/送机决定与交接说明.md",
+      "bytes": 18483,
+      "sha256": "9801c8eb85ccff1d91f4e660a353accc8b1f3b4da0d8bb5fbeed6435094e73cb"
+    }
+  ],
+  "refreshedAt": "2026-12-01T20:44:49.257+00:00"
+}

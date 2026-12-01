@@ -1,0 +1,145 @@
+{
+  "contract": "inkproof-film-slots/1",
+  "choiceKey": "edge",
+  "signedAt": "2026-12-01T20:34:19.651+00:00",
+  "canvas": {
+    "width": 740,
+    "height": 560
+  },
+  "slotConvention": "槽片为包内 mode=1 一位 PNG；像素 0(黑) 即槽黑处；出片黑集＝所有处于开态槽片黑集的并；开机三槽全关。",
+  "slots": [
+    {
+      "slot": 1,
+      "path": "slots/slot-1.png",
+      "sha256": "f1ca279f26d0295deb05b0e6faa24387861aac1f345ec115b2b582aa32abd378"
+    },
+    {
+      "slot": 2,
+      "path": "slots/slot-2.png",
+      "sha256": "0694f22f502f4ce44fa10316a6bab46c8d4423d68511504d7ef6e7ecfa8ce4f0"
+    },
+    {
+      "slot": 3,
+      "path": "slots/slot-3.png",
+      "sha256": "a870f903b7f3f44933589f6e115fadee08214d051a88b4afa9263feb1741ac55"
+    }
+  ],
+  "referenceNames": [
+    "master",
+    "edge-register-01",
+    "edge-register-02"
+  ],
+  "commands": {
+    "master": [
+      1,
+      0,
+      0
+    ],
+    "edge-register-01": [
+      0,
+      1,
+      0
+    ],
+    "edge-register-02": [
+      0,
+      0,
+      1
+    ]
+  },
+  "referenceCorrespondence": [
+    {
+      "name": "master",
+      "label": "全墨母片 master（本件黑墨总版＝四份已签核样黑处之并）",
+      "job": "master",
+      "path": "references/master.png",
+      "sha256": "f1ca279f26d0295deb05b0e6faa24387861aac1f345ec115b2b582aa32abd378",
+      "blackPixels": 205170,
+      "source": "derived-union",
+      "sourceSha256": null,
+      "sourceOriginals": [
+        "window.png",
+        "window-revision.png",
+        "plate-blue.png",
+        "plate-coral.png"
+      ],
+      "inReferenceNames": true
+    },
+    {
+      "name": "glyph-check-01",
+      "label": "字样复校·第一签（山窗原稿，页脚 INK PROOF / 01）",
+      "job": "glyph",
+      "path": "references/glyph-check-01.png",
+      "sha256": "be69a73b304995e624df40d5451b7bafca7f940799870ab516a6cb04828fb367",
+      "blackPixels": 146330,
+      "source": "window.png",
+      "sourceSha256": "e96c33e30094ed542f695e7f94cf08a753c638ad4fa639ba0dee203c69073895",
+      "sourceOriginals": [
+        "window.png"
+      ],
+      "inReferenceNames": false
+    },
+    {
+      "name": "glyph-check-02",
+      "label": "字样复校·第二签（山窗修订稿，页脚 INK PROOF / 02，日轮右移23px）",
+      "job": "glyph",
+      "path": "references/glyph-check-02.png",
+      "sha256": "3af2b82ce9576f70ce66090517990285f58d1a9f95b184d38796a1e21aec2c5d",
+      "blackPixels": 146333,
+      "source": "window-revision.png",
+      "sourceSha256": "82c94713d84b5a8590cd555686067c3c8c33d12ea93391c55bbe7d622924933c",
+      "sourceOriginals": [
+        "window-revision.png"
+      ],
+      "inReferenceNames": false
+    },
+    {
+      "name": "edge-register-01",
+      "label": "套版边线复核·第一签（群青左底片，四角套准十字＋波浪边线）",
+      "job": "edge",
+      "path": "references/edge-register-01.png",
+      "sha256": "0694f22f502f4ce44fa10316a6bab46c8d4423d68511504d7ef6e7ecfa8ce4f0",
+      "blackPixels": 73454,
+      "source": "plate-blue.png",
+      "sourceSha256": "ca2fce6703c2f90930ad0965d422d875295d8cd756842b103acf3ef3dbc7fa50",
+      "sourceOriginals": [
+        "plate-blue.png"
+      ],
+      "inReferenceNames": true
+    },
+    {
+      "name": "edge-register-02",
+      "label": "套版边线复核·第二签（珊瑚右底片，四角套准十字＋右侧边线与竖线）",
+      "job": "edge",
+      "path": "references/edge-register-02.png",
+      "sha256": "a870f903b7f3f44933589f6e115fadee08214d051a88b4afa9263feb1741ac55",
+      "blackPixels": 71309,
+      "source": "plate-coral.png",
+      "sourceSha256": "4fa360c028b9dbe400859b3f709e435ca327f93320da808d3fde08eaf715144e",
+      "sourceOriginals": [
+        "plate-coral.png"
+      ],
+      "inReferenceNames": true
+    }
+  ],
+  "optimization": {
+    "canvas": {
+      "width": 740,
+      "height": 560,
+      "pixels": 414400
+    },
+    "rule": "槽黑处并集；每键命令显式赋值三槽（1开/0关），故换键状态与前键无关",
+    "jointPatternsAllFiveKeys": 12,
+    "maxPixelPatternsFromThreeSlots": 8,
+    "exhaustiveSearch": "对每个键枚举 7 种非空槽子集 S_k（7^K），并校验每个观测到的像素成员模式都能由 3 位槽码 c（8 种）经 b_k=(c&S_k)!=0 实现",
+    "result": "含 master 的任一 4 键集合（master＋一个完整后道对＋任意第三/第四签样，含 density）均无可行装片；全部 5 键不可行；可行最优为 master＋恰好一个完整后道对（3 键、3 槽直装），两个后道选项得分相同",
+    "tieBreakDecision": "选定套版边线复核：两张源片本就是同格套版底片（四角相同套准十字、±4px 错位波浪边线），套版边线是后续字样/成色的机械前置闸；字样一对已完整留样并备好另单包"
+  },
+  "decision": {
+    "title": "本次送机单·套版边线复核完整后道",
+    "startNow": [
+      "套版边线复核（两张已签核样可在同一套三槽片上快捷切换）"
+    ],
+    "waits": "字样复校（glyph-check-01/02 未装机；须另开一单，装 master＋字样一对）"
+  },
+  "switchingGuarantee": "本表每个键的三条命令全部显式给 0/1（无 null），故任意按键顺序下该键执行后的槽态都等于其登记子集，与前一键无关；核验脚本对空台单键、有序对、全排列、长度<=4 穷举序列及随机长序列逐点比对。"
+}
